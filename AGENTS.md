@@ -1,42 +1,46 @@
 # Nosebridge: notes for contributors and coding agents
 
-Expo modules bridging the Meta Wearables Device Access Toolkit (DAT). Plan and status:
-[docs/native/PLAN.md](docs/native/PLAN.md), including the native build pitfalls already solved. Read them before
-changing podspecs, `packages/native/core/ios/nosebridge_dat.rb` or the config plugin.
+Nosebridge is the open-source platform for building apps for Meta's AI glasses: the phone SDK
+(Expo modules for Meta's Wearables Device Access Toolkit) today, and glasses web libraries, a CLI,
+templates and examples as they ship. The structure, the build and the release rules are decided in
+[docs/decisions/0001-platform-structure.md](docs/decisions/0001-platform-structure.md).
+
+Each area has its own `AGENTS.md` with the rules for working there. Read it before changing code in
+that area.
 
 ## Layout
 
-- `packages/native/<name>/src`: TypeScript API (one package per DAT module)
-- `packages/native/<name>/ios`: Swift (Expo Modules API) + podspec
-- `packages/native/<name>/android`: Kotlin (Expo Modules API) + `build.gradle`
-- `packages/native/core/plugin`: Expo config plugin (Info.plist, entitlements, manifest, Xcode project)
-- `apps/phone-example`: example app using every package; part of the documentation, so keep its code
-  commented and readable (`src/ui` is app-only design code). Its colours in `src/ui/theme.ts`
-  follow the Nosebridge brand tokens; its icon and splash images are rendered from the logo mark
-- `tooling/scripts`: repo scripts (`fetch-sdk-reference.sh`, `npm-trust.sh`)
-- `docs`: internal notes (`docs/native/PLAN.md`), not the user docs
+| Path                 | What's there                                               | Guide                                                        |
+| -------------------- | ---------------------------------------------------------- | ------------------------------------------------------------ |
+| `packages/native/*`  | Phone SDK: Expo modules, published as `@nosebridge/<name>` | [packages/native/AGENTS.md](packages/native/AGENTS.md)       |
+| `apps/phone-example` | Expo app using every native package; Maestro E2E flows     | [apps/phone-example/AGENTS.md](apps/phone-example/AGENTS.md) |
+| `tooling/`           | Private shared config and repo scripts                     | this file                                                    |
+| `docs/`              | Internal notes and decisions (ADRs), not the user docs     | [docs/README.md](docs/README.md)                             |
+
+Planned areas, created only when their work starts (no empty placeholder packages):
+`packages/web/*` (glasses web libraries), `packages/tools/*` (`nosebridge` CLI,
+`create-nosebridge-app`, SDK manifest), `apps/www`, `apps/docs`, `apps/playground`,
+`apps/glasses-example`, `templates/*`, `examples/*`.
 
 The docs site ([docs.nosebridge.dev](https://docs.nosebridge.dev)) and the landing page
 ([nosebridge.dev](https://nosebridge.dev)) are not in this repository yet. When a public API
 changes, say so in the pull request so their pages get updated.
 
-## Conventions
+## Repository rules
 
-- Match the exact native signatures: run `pnpm sdk-reference` and read
-  `.sdk-reference/<version>/ios/*.swiftinterface` and `.sdk-reference/<version>/android/*.md`.
-- JS enums are camelCase string unions; error codes are `SCREAMING_SNAKE` shared by both platforms
-  (`packages/native/core/src/errors.ts`). iOS maps them in `NBException.swift`, Android in `NBException.kt`.
-- Native handles are Expo `SharedObject`s. Capability modules take core's session object
-  (`NBDeviceSession`) as an argument.
-- Never register a DAT listener while holding a lock its callback takes: the SDK calls listeners
-  synchronously with the current value.
-- Keep frames out of JS: render natively, use the `NBFrameConsumer` hook, or a frame processor
-  (a worklet that gets a small scaled copy of the pixels).
-- Never commit Meta's binaries or reference docs.
+- **Public by default.** Everything a developer installs, runs or builds on lives here. Hosted
+  services live in a separate private repository and are reached only through their published
+  API client.
+- **Directories group by domain; npm names stay flat:** `packages/native/camera` is
+  `@nosebridge/camera`.
+- **A new area** gets its folder, `AGENTS.md`, issue-form option, `area:` label, labeler rule and
+  CODEOWNERS line in the same pull request that adds its first package.
+- **Pull requests** have a Conventional Commit title and are squash-merged. They get `area:`
+  labels from the labeler; issues get them from the Area field of the issue forms.
 
 ## Commands
 
-`pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm lint` (Biome), `pnpm changeset`.
+`pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm lint` (Biome), `pnpm format`, `pnpm changeset`.
 
 Human-facing contributor guide: [CONTRIBUTING.md](CONTRIBUTING.md); keep it in step with this file.
 Releases: a changeset per user-visible package change; `.github/workflows/release.yml` opens the

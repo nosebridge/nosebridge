@@ -52,12 +52,16 @@ On a simulator or emulator it starts with simulated Meta Ray-Ban Display glasses
 | `packages/native/core/plugin`    | Expo config plugin (Info.plist, entitlements, manifest)     |
 | `apps/phone-example`             | Example app; part of the documentation, so keep it readable |
 | `tooling/scripts`                | Repo scripts: Meta's API reference, npm trusted publishing  |
+| `docs/decisions`                 | Architecture decision records: structure, build, releases   |
 | `docs/native/PLAN.md`            | Status, decisions and native build pitfalls already solved  |
 
 The docs site ([docs.nosebridge.dev](https://docs.nosebridge.dev)) and the landing page
 ([nosebridge.dev](https://nosebridge.dev)) are not in this repository yet.
 
-[AGENTS.md](AGENTS.md) has the detailed conventions (it doubles as the guide for coding agents).
+[AGENTS.md](AGENTS.md) has the repository rules, and each area has its own `AGENTS.md` with the
+detailed conventions (they double as the guides for coding agents). How the repository is
+organized, built and released is decided in
+[docs/decisions/0001-platform-structure.md](docs/decisions/0001-platform-structure.md).
 Read [docs/native/PLAN.md](docs/native/PLAN.md) before changing podspecs, `packages/native/core/ios/nosebridge_dat.rb`
 or the config plugin: the native linking there is subtle.
 
@@ -111,7 +115,8 @@ features in beta.
 
 Use [Conventional Commits](https://www.conventionalcommits.org) for pull request titles, such as
 `fix(camera): stop the stream when the session ends`. Pull requests are squash-merged, so the
-title becomes the commit on `main`.
+title becomes the commit on `main`. The labeler adds `area:`, `pkg:` and `platform:` labels from
+the files you change; issues get their `area:` label from the Area field of the issue form.
 
 ## Releases (maintainers)
 

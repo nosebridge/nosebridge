@@ -2,6 +2,19 @@ name: Feature request
 description: Suggest an API or capability for Nosebridge.
 labels: [enhancement, needs triage]
 body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of Nosebridge is this about? It sets the `area:` label.
+      options:
+        - Phone SDK (@nosebridge/* packages)
+        - Example app
+        - Docs
+        - Tooling and CI
+        - Not sure
+    validations:
+      required: true
   - type: textarea
     id: problem
     attributes:

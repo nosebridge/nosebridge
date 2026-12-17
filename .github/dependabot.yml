@@ -25,12 +25,19 @@ updates:
       - dependency-name: react-native
       - dependency-name: react-native-*
       - dependency-name: "@types/react"
+    # Grouped by area (docs/decisions/0001-platform-structure.md). The first matching group wins.
     groups:
-      dev-tooling:
-        dependency-type: development
+      tooling:
+        patterns: ["@biomejs/*", "@changesets/*", turbo, typescript, "@types/node"]
         update-types: [minor, patch]
-      production:
+      test:
+        patterns: [jest, "@types/jest"]
+        update-types: [minor, patch]
+      phone-sdk:
         dependency-type: production
+        update-types: [minor, patch]
+      dev-other:
+        dependency-type: development
         update-types: [minor, patch]
 
   - package-ecosystem: github-actions

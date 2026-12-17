@@ -1,0 +1,40 @@
+name: Issue area
+
+# Turns the Area field of the issue forms (.github/ISSUE_TEMPLATE) into an `area:` label, and keeps
+# it in step when the issue is edited. The issue body is only parsed as text, never run.
+# Keep AREAS in step with the forms' options and with .github/labeler.yml.
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const AREAS = {
+              'Phone SDK (@nosebridge/* packages)': 'area: phone-sdk',
+              'Example app': 'area: example-app',
+              'Docs': 'area: docs',
+              'Tooling and CI': 'area: tooling',
+            };
+            const body = context.payload.issue.body ?? '';
+            const match = body.match(/^### Area\s*\n+([^\n]+)/m);
+            const wanted = match ? AREAS[match[1].trim()] : undefined;
+            const current = context.payload.issue.labels
+              .map((label) => label.name)
+              .filter((name) => Object.values(AREAS).includes(name));
+            const issue = { ...context.repo, issue_number: context.payload.issue.number };
+            for (const name of current) {
+              if (name !== wanted) await github.rest.issues.removeLabel({ ...issue, name });
+            }
+            if (wanted && !current.includes(wanted)) {
+              await github.rest.issues.addLabels({ ...issue, labels: [wanted] });
+            }

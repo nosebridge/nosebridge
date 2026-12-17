@@ -1,2 +1,16 @@
-# Maintainers are asked to review every pull request.
-* @artem-simutin
+# Reviewers per area (docs/decisions/0001-platform-structure.md). A new area adds its line in the
+# same pull request as its first package. Later lines win.
+
+*                     @artem-simutin
+
+# Phone SDK
+/packages/native/     @artem-simutin
+/apps/phone-example/  @artem-simutin
+
+# Tooling, CI and releases
+/.github/             @artem-simutin
+/tooling/             @artem-simutin
+/.changeset/config.json @artem-simutin
+
+# Internal docs and decisions
+/docs/                @artem-simutin
