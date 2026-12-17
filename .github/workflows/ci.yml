@@ -289,17 +289,17 @@ jobs:
   ci-ok:
     name: ci-ok
     # The only check the main ruleset requires: jobs come and go with what a change touches, and
-    # a skipped job counts as passed.
+    # a skipped job counts as passed. Anything other than success or skipped fails it.
     needs: [plan, js, android, ios-e2e]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # Allow-list, not deny-list: besides failure and cancelled, a job GitHub couldn't give a
+      # runner ends as "abandoned".
       - name: All needed jobs passed or were skipped
         env:
           RESULTS: ${{ toJSON(needs.*.result) }}
         run: |
           echo "$RESULTS"
-          if jq -e 'any(.[]; . == "failure" or . == "cancelled")' <<< "$RESULTS" > /dev/null; then
-            exit 1
-          fi
+          jq -e 'all(.[]; . == "success" or . == "skipped")' <<< "$RESULTS" > /dev/null
