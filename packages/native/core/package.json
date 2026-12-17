@@ -51,7 +51,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Docutiv-Inc/nosebridge.git",
-    "directory": "packages/core"
+    "directory": "packages/native/core"
   },
   "homepage": "https://docs.nosebridge.dev/get-started/installation/",
   "bugs": {

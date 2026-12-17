@@ -5,7 +5,7 @@
 # gets its line here and the script is run before its first release. Packages that already have a
 # trusted publisher are skipped (npm refuses a second one that would match the same workflow).
 # Run it as an @nosebridge org owner logged in with `npm login`, from a terminal (npm asks for a
-# 2FA check in the browser), or pass a one-time code: `sh scripts/npm-trust.sh --otp 123456`.
+# 2FA check in the browser), or pass a one-time code: `sh tooling/scripts/npm-trust.sh --otp 123456`.
 set -eu
 
 npm whoami >/dev/null 2>&1 || {

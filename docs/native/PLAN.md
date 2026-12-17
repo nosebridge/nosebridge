@@ -5,15 +5,15 @@ Targets DAT **1.1.0** (released 2026-11-20) and **Expo SDK 58** (React Native 0.
 
 ## Decisions
 
-| Topic          | Decision                                                                     |
-| -------------- | ---------------------------------------------------------------------------- |
-| Package layout | One npm package per DAT module, mirroring Meta's SDK                         |
-| npm scope      | `@nosebridge/*` (fixed versioning across all packages via Changesets)        |
-| Monorepo       | pnpm workspaces + Turborepo                                                  |
-| Docs site      | Nimbus (Astro) in `apps/web`, static, docs.nosebridge.dev (hosted on Azure)  |
-| Example app    | `apps/example`, exercising every package (Expo Router, native tabs)          |
-| Expo           | SDK 58, New Architecture only                                                |
-| Meta binaries  | Never bundled: Swift package (iOS) and Maven Central (Android) at build time |
+| Topic          | Decision                                                                            |
+| -------------- | ----------------------------------------------------------------------------------- |
+| Package layout | One npm package per DAT module, mirroring Meta's SDK                                |
+| npm scope      | `@nosebridge/*` (fixed versioning across all packages via Changesets)               |
+| Monorepo       | pnpm workspaces + Turborepo                                                         |
+| Docs site      | Nimbus (Astro), static, docs.nosebridge.dev (hosted on Azure); not in this repo yet |
+| Example app    | `apps/phone-example`, exercising every package (Expo Router, native tabs)           |
+| Expo           | SDK 58, New Architecture only                                                       |
+| Meta binaries  | Never bundled: Swift package (iOS) and Maven Central (Android) at build time        |
 
 ## Packages
 
@@ -37,7 +37,7 @@ outside the Changesets `fixed` group. Voice invocations live in core, like in DA
    permissions, devices, selectors, sessions, error codes, hooks.
 2. **Camera** ✅ (iOS) stream, native preview view, photo capture, snapshots, native frame consumers.
 3. **Mock device** ✅ (iOS) core controls, `MockDevicePanel` (drop-in dev UI that reads live device
-   state from the SDK), Maestro E2E flows in `apps/example/.maestro` (pass locally on the iOS
+   state from the SDK), Maestro E2E flows in `apps/phone-example/.maestro` (pass locally on the iOS
    simulator; the `e2e-ios` CI job runs them once the repo is on GitHub). Simulating inputs,
    motion, speech, voice invocations and photo-capture failures moved to the phases that add what
    receives them (5 and 6): nothing in Nosebridge could observe them yet.
@@ -48,7 +48,7 @@ outside the Changesets `fixed` group. Voice invocations live in core, like in DA
 5. **Advanced camera** ✅ (iOS) · Android written, not compiled yet.
    - Recording: `stream.startRecording()` / `stopRecording()` write an MP4 natively. `hevc`
      streams are written as they arrive (no re-encoding), `raw` streams are encoded to H.264, audio
-     to AAC. `packages/camera/native-tests/recorder` checks the writer on macOS (in CI).
+     to AAC. `packages/native/camera/native-tests/recorder` checks the writer on macOS (in CI).
    - Frame processors: `useFrameProcessor(stream, worklet, deps, { fps, pixels, width })` runs a
      worklet (`react-native-worklets`, optional peer) on Expo's worklets UI runtime, synchronously
      on a background thread, with a small scaled gray/RGBA copy of the frame.
@@ -79,19 +79,15 @@ outside the Changesets `fixed` group. Voice invocations live in core, like in DA
      by `stop()`, except Android's `display.stop()`, which now removes the display too.
 7. **1.0**: hardware QA (Ray-Ban Meta, Meta Ray-Ban Display), performance, docs.
 
-**Docs site** `apps/web`: Nimbus 0.20.1 (pinned), static output for docs.nosebridge.dev on Azure
-Static Web Apps, like the landing page. Deploy pipeline written (`infra/` Bicep,
-`.github/workflows/infra.yml` and `sites.yml`, setup in `infra/README.md`); waiting on the Azure
-subscription, resource group and DNS. Monochrome brand (`--nb-brand` #303030 / #D4D4D4) in
-`src/styles/globals.css`; logo in `src/components/logo.ts`. Content in `src/content/docs`: get
-started, guides, experimental, reference, example app. The landing page is `apps/landing`.
+**Docs site**: docs.nosebridge.dev (Nimbus, Astro) and the landing page live outside this
+repository for now; keep them in step when a public API changes.
 
-**Example app** ✅ (iOS) `apps/example`: Glasses, Camera, Display, Labs and Simulator tabs on one
+**Example app** ✅ (iOS) `apps/phone-example`: Glasses, Camera, Display, Labs and Simulator tabs on one
 shared session; verified on the iOS simulator with simulated Meta Ray-Ban Display glasses.
 
 ## Native integration notes (learned the hard way)
 
-These are encoded in `packages/core/ios/nosebridge_dat.rb` and the config plugin.
+These are encoded in `packages/native/core/ios/nosebridge_dat.rb` and the config plugin.
 
 - **Only `NosebridgeCore` declares the DAT Swift package.** React Native's `spm_dependency` builds
   every pod that uses a Swift package into the shared products dir; several such Swift pods then

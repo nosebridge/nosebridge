@@ -1,34 +1,32 @@
 # Labels pull requests by the files they change (.github/workflows/labeler.yml).
 "pkg: core":
   - changed-files:
-      - any-glob-to-any-file: packages/core/**
+      - any-glob-to-any-file: packages/native/core/**
 "pkg: camera":
   - changed-files:
-      - any-glob-to-any-file: packages/camera/**
+      - any-glob-to-any-file: packages/native/camera/**
 "pkg: display":
   - changed-files:
-      - any-glob-to-any-file: packages/display/**
+      - any-glob-to-any-file: packages/native/display/**
 "pkg: mock-device":
   - changed-files:
-      - any-glob-to-any-file: packages/mock-device/**
+      - any-glob-to-any-file: packages/native/mock-device/**
 "pkg: experimental":
   - changed-files:
-      - any-glob-to-any-file: [packages/inputs/**, packages/motion/**, packages/speech/**]
+      - any-glob-to-any-file:
+          [packages/native/inputs/**, packages/native/motion/**, packages/native/speech/**]
 "platform: ios":
   - changed-files:
-      - any-glob-to-any-file: packages/*/ios/**
+      - any-glob-to-any-file: packages/native/*/ios/**
 "platform: android":
   - changed-files:
-      - any-glob-to-any-file: packages/*/android/**
+      - any-glob-to-any-file: packages/native/*/android/**
 "area: example app":
   - changed-files:
-      - any-glob-to-any-file: apps/example/**
-"area: sites":
-  - changed-files:
-      - any-glob-to-any-file: [apps/web/**, apps/landing/**, infra/**]
+      - any-glob-to-any-file: apps/phone-example/**
 "area: ci":
   - changed-files:
       - any-glob-to-any-file: [.github/**, .changeset/config.json]
 documentation:
   - changed-files:
-      - any-glob-to-any-file: [apps/web/src/content/**, "**/*.md"]
+      - any-glob-to-any-file: "**/*.md"

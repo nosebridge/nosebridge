@@ -25,7 +25,7 @@ and rebuild (`npx expo prebuild`):
 
 - [Getting started](https://docs.nosebridge.dev/get-started/installation/)
 - [API reference](https://docs.nosebridge.dev/reference/core/)
-- [Example app](https://github.com/Docutiv-Inc/nosebridge/tree/main/apps/example)
+- [Example app](https://github.com/Docutiv-Inc/nosebridge/tree/main/apps/phone-example)
 
 ## License
 

@@ -6,7 +6,7 @@ set -eu
 
 VERSION="${1:-1.1.0}"
 DOCS_VERSION="$(echo "$VERSION" | cut -d. -f1-2)"
-ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$ROOT/.sdk-reference/$VERSION"
 BASE="https://wearables.developer.meta.com"
 

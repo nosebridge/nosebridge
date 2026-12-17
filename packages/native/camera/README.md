@@ -27,7 +27,7 @@ and rebuild (`npx expo prebuild`):
 
 - [Camera guide](https://docs.nosebridge.dev/guides/camera/)
 - [API reference](https://docs.nosebridge.dev/reference/camera/)
-- [Example app](https://github.com/Docutiv-Inc/nosebridge/tree/main/apps/example)
+- [Example app](https://github.com/Docutiv-Inc/nosebridge/tree/main/apps/phone-example)
 
 ## License
 

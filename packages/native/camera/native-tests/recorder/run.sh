@@ -6,7 +6,7 @@ set -eu
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PACKAGE="$(cd "$HERE/../.." && pwd)"
-CLIP="$PACKAGE/../../apps/example/assets/simulator/camera-feed.mp4"
+CLIP="$PACKAGE/../../../apps/phone-example/assets/simulator/camera-feed.mp4"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 

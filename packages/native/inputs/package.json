@@ -44,7 +44,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Docutiv-Inc/nosebridge.git",
-    "directory": "packages/inputs"
+    "directory": "packages/native/inputs"
   },
   "homepage": "https://docs.nosebridge.dev/experimental/inputs/",
   "bugs": {

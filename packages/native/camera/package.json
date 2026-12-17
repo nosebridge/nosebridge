@@ -46,7 +46,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Docutiv-Inc/nosebridge.git",
-    "directory": "packages/camera"
+    "directory": "packages/native/camera"
   },
   "homepage": "https://docs.nosebridge.dev/guides/camera/",
   "bugs": {

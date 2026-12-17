@@ -15,7 +15,7 @@ You need a development build (Expo Go can't load native modules). From the repos
 ```sh
 pnpm install
 pnpm build                  # build the @nosebridge/* packages
-cd apps/example
+cd apps/phone-example
 npx expo run:ios            # or: npx expo run:android
 ```
 
@@ -36,7 +36,7 @@ To run them locally you need Java 17 and the Maestro CLI. Build a release app wi
 glasses turned on, install it on a booted simulator, then run the flows:
 
 ```sh
-cd apps/example/ios
+cd apps/phone-example/ios
 EXPO_PUBLIC_E2E=1 xcodebuild -workspace Nosebridge.xcworkspace -scheme Nosebridge \
   -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath build/dd build

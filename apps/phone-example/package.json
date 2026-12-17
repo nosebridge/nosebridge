@@ -1,5 +1,5 @@
 {
-  "name": "@nosebridge/example",
+  "name": "@nosebridge/phone-example",
   "version": "1.0.0",
   "private": true,
   "description": "Example app showing every Nosebridge feature: connecting glasses, the camera, the display and simulated glasses.",

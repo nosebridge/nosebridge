@@ -20,7 +20,7 @@ Rebuild your development build afterwards (`npx expo prebuild`).
 
 - [Display guide](https://docs.nosebridge.dev/guides/display/)
 - [API reference](https://docs.nosebridge.dev/reference/display/)
-- [Example app](https://github.com/Docutiv-Inc/nosebridge/tree/main/apps/example)
+- [Example app](https://github.com/Docutiv-Inc/nosebridge/tree/main/apps/phone-example)
 
 ## License
 

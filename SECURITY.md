@@ -20,8 +20,8 @@ update to the latest version before reporting.
 
 ## Scope
 
-In scope: the `@nosebridge/*` packages (TypeScript, Swift, Kotlin, the Expo config plugin), the
-example app, and the docs and landing sites in this repository.
+In scope: the `@nosebridge/*` packages (TypeScript, Swift, Kotlin, the Expo config plugin) and
+the example app in this repository.
 
 Out of scope, report these to their owners:
 

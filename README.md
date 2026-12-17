@@ -16,15 +16,15 @@ and develop without hardware using simulated glasses.
 
 ## Packages
 
-| Package                                           | What it does                                                                        |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| [`@nosebridge/core`](packages/core)               | Setup, registration with Meta AI, permissions, devices, sessions, config plugin     |
-| [`@nosebridge/camera`](packages/camera)           | Camera streaming, native preview, photos, recording, frame processors               |
-| [`@nosebridge/display`](packages/display)         | Layouts, images, video and taps on Meta Ray-Ban Display glasses, written in JSX     |
-| [`@nosebridge/mock-device`](packages/mock-device) | Simulated glasses (including an in-app display preview) for development and tests   |
-| [`@nosebridge/inputs`](packages/inputs)           | Experimental: touchpad swipes, the capture and action buttons, Neural Band gestures |
-| [`@nosebridge/motion`](packages/motion)           | Experimental: accelerometer, gyroscope, magnetometer and head orientation           |
-| [`@nosebridge/speech`](packages/speech)           | Experimental: speech recognition on the glasses                                     |
+| Package                                                  | What it does                                                                        |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [`@nosebridge/core`](packages/native/core)               | Setup, registration with Meta AI, permissions, devices, sessions, config plugin     |
+| [`@nosebridge/camera`](packages/native/camera)           | Camera streaming, native preview, photos, recording, frame processors               |
+| [`@nosebridge/display`](packages/native/display)         | Layouts, images, video and taps on Meta Ray-Ban Display glasses, written in JSX     |
+| [`@nosebridge/mock-device`](packages/native/mock-device) | Simulated glasses (including an in-app display preview) for development and tests   |
+| [`@nosebridge/inputs`](packages/native/inputs)           | Experimental: touchpad swipes, the capture and action buttons, Neural Band gestures |
+| [`@nosebridge/motion`](packages/native/motion)           | Experimental: accelerometer, gyroscope, magnetometer and head orientation           |
+| [`@nosebridge/speech`](packages/native/speech)           | Experimental: speech recognition on the glasses                                     |
 
 The experimental packages, and voice invocations ("Hey Meta, open <app>") in `@nosebridge/core`,
 wrap features Meta marks "dev and beta only": they work in development and beta builds, not in
@@ -95,9 +95,9 @@ export function Counter() {
 
 ## Example app
 
-[`apps/example`](apps/example) is a complete app that uses every package: connecting glasses, the
+[`apps/phone-example`](apps/phone-example) is a complete app that uses every package: connecting glasses, the
 camera, a cooking guide on the display, and simulated glasses. Its code is written to be read; start
-with its [README](apps/example/README.md).
+with its [README](apps/phone-example/README.md).
 
 ## Development
 

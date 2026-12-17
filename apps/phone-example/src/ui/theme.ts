@@ -3,8 +3,7 @@ import { useColorScheme } from 'react-native';
 /**
  * Nosebridge's brand, shared with the landing page and the docs: monochrome (#303030 in light
  * mode, #D4D4D4 in dark) on neutral grays, with gray hairlines and two accents used sparingly,
- * lime (the highlighter) and coral. Values are the sites' oklch tokens in hex
- * (apps/landing/src/styles/globals.css).
+ * lime (the highlighter) and coral. Values are the sites' oklch tokens in hex.
  */
 const light = {
   background: '#FAFAFA',

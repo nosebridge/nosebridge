@@ -23,7 +23,7 @@ Rebuild your development build afterwards (`npx expo prebuild`).
 
 - [Speech guide](https://docs.nosebridge.dev/experimental/speech/)
 - [API reference](https://docs.nosebridge.dev/reference/experimental-packages/)
-- [Example app](https://github.com/Docutiv-Inc/nosebridge/tree/main/apps/example)
+- [Example app](https://github.com/Docutiv-Inc/nosebridge/tree/main/apps/phone-example)
 
 ## License
 

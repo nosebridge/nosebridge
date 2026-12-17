@@ -46,7 +46,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Docutiv-Inc/nosebridge.git",
-    "directory": "packages/display"
+    "directory": "packages/native/display"
   },
   "homepage": "https://docs.nosebridge.dev/guides/display/",
   "bugs": {

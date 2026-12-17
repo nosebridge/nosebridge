@@ -4,15 +4,8 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "inputs": [
-        "src/**",
-        "plugin/src/**",
-        "tsconfig*.json",
-        "package.json",
-        "astro.config.*",
-        "public/**"
-      ],
-      "outputs": ["build/**", "plugin/build/**", "dist/**"]
+      "inputs": ["src/**", "plugin/src/**", "tsconfig*.json", "package.json"],
+      "outputs": ["build/**", "plugin/build/**"]
     },
     "typecheck": {
       "dependsOn": ["^build"],
