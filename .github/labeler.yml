@@ -1,4 +1,30 @@
 # Labels pull requests by the files they change (.github/workflows/labeler.yml).
+# `area:` labels match the issue forms' Area field (.github/workflows/issue-area.yml); a new area
+# adds its rule here in the same pull request as its first package.
+
+# Areas
+"area: phone-sdk":
+  - changed-files:
+      - any-glob-to-any-file: packages/native/**
+"area: example-app":
+  - changed-files:
+      - any-glob-to-any-file: apps/phone-example/**
+"area: docs":
+  - changed-files:
+      - any-glob-to-any-file: "**/*.md"
+"area: tooling":
+  - changed-files:
+      - any-glob-to-any-file:
+          - .github/**
+          - tooling/**
+          - .changeset/config.json
+          - package.json
+          - pnpm-workspace.yaml
+          - turbo.json
+          - biome.json
+          - tsconfig.base.json
+
+# Packages
 "pkg: core":
   - changed-files:
       - any-glob-to-any-file: packages/native/core/**
@@ -15,18 +41,11 @@
   - changed-files:
       - any-glob-to-any-file:
           [packages/native/inputs/**, packages/native/motion/**, packages/native/speech/**]
+
+# Platforms
 "platform: ios":
   - changed-files:
       - any-glob-to-any-file: packages/native/*/ios/**
 "platform: android":
   - changed-files:
       - any-glob-to-any-file: packages/native/*/android/**
-"area: example app":
-  - changed-files:
-      - any-glob-to-any-file: apps/phone-example/**
-"area: ci":
-  - changed-files:
-      - any-glob-to-any-file: [.github/**, .changeset/config.json]
-documentation:
-  - changed-files:
-      - any-glob-to-any-file: "**/*.md"

@@ -7,6 +7,19 @@ body:
       value: |
         Thanks for reporting. A minimal way to reproduce it (ideally with `@nosebridge/mock-device`, or a change to the example app) is the fastest route to a fix.
   - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of Nosebridge is this about? It sets the `area:` label.
+      options:
+        - Phone SDK (@nosebridge/* packages)
+        - Example app
+        - Docs
+        - Tooling and CI
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
     id: packages
     attributes:
       label: Packages
