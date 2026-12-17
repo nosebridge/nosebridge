@@ -1,22 +1,36 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "ui": "tui",
+  "envMode": "strict",
+  "globalDependencies": ["tooling/tsconfig/*.json"],
   "tasks": {
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
     "build": {
       "dependsOn": ["^build"],
-      "inputs": ["src/**", "plugin/src/**", "tsconfig*.json", "package.json"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/__tests__/**",
+        "!**/*.test.*",
+        "!**/*.md",
+        "!ios/**",
+        "!android/**",
+        "!native-tests/**"
+      ],
       "outputs": ["build/**", "plugin/build/**"]
     },
     "typecheck": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.md", "!ios/**", "!android/**", "!native-tests/**"],
       "outputs": []
     },
     "test": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.md", "!ios/**", "!android/**", "!native-tests/**"],
       "outputs": []
     },
     "dev": {
-      "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
     },

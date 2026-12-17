@@ -172,7 +172,7 @@ settings:
   excludeLinksFromLockfile: false
 
 catalogs:
-  default:
+  expo:
     '@expo/config-plugins':
       specifier: ^58.0.13
       version: 58.0.13
@@ -197,6 +197,7 @@ catalogs:
     react-native:
       specifier: 0.88.1
       version: 0.88.1
+  node:
     typescript:
       specifier: ~6.0.3
       version: 6.0.3
@@ -214,11 +215,14 @@ importers:
       '@changesets/cli':
         specifier: ^3.0.3
         version: 3.0.3
+      '@nosebridge/tsconfig':
+        specifier: workspace:*
+        version: link:tooling/tsconfig
       turbo:
         specifier: ^2.11.13
         version: 2.11.13
       typescript:
-        specifier: ~6.0.3
+        specifier: catalog:node
         version: 6.0.3
 
   apps/phone-example:
@@ -245,7 +249,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/native/speech
       expo:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 58.0.26(@babel/core@7.29.13(supports-color@8.1.1))(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(expo-router@58.0.32)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.14.0(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
       expo-asset:
         specifier: ~58.0.21
@@ -281,10 +285,10 @@ importers:
         specifier: ~58.0.14
         version: 58.0.14(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(expo-router@58.0.32)(expo@58.0.26)(react-native-worklets@0.14.0(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
       react:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 19.3.0
       react-native:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
       react-native-safe-area-context:
         specifier: ~5.11.1
@@ -297,10 +301,10 @@ importers:
         version: 0.14.0(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
     devDependencies:
       '@types/react':
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 19.3.0
       typescript:
-        specifier: 'catalog:'
+        specifier: catalog:node
         version: 6.0.3
 
   packages/native/camera:
@@ -309,64 +313,64 @@ importers:
         specifier: workspace:*
         version: link:../core
       '@types/jest':
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 30.0.0
       '@types/react':
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 19.3.0
       expo:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 58.0.26(@babel/core@7.29.13(supports-color@8.1.1))(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(expo-router@58.0.32)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.14.0(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
       jest:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 30.5.2(@types/node@26.6.6)(supports-color@8.1.1)
       jest-expo:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 58.0.15(048f72eba2cb72778392de562af8f947)
       react:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 19.3.0
       react-native:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
       react-native-worklets:
         specifier: 0.14.0
         version: 0.14.0(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
       typescript:
-        specifier: 'catalog:'
+        specifier: catalog:node
         version: 6.0.3
 
   packages/native/core:
     devDependencies:
       '@expo/config-plugins':
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 58.0.13(supports-color@8.1.1)(typescript@6.0.3)
       '@types/jest':
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 30.0.0
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.2
       '@types/react':
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 19.3.0
       expo:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 58.0.26(@babel/core@7.29.13(supports-color@8.1.1))(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(expo-router@58.0.32)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.14.0(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
       jest:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 30.5.2(@types/node@24.19.2)(supports-color@8.1.1)
       jest-expo:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 58.0.15(@babel/core@7.29.13(supports-color@8.1.1))(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(@react-native/jest-preset@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(@types/react@19.3.0)(expo@58.0.26)(jest@30.5.2(@types/node@24.19.2)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)
       react:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 19.3.0
       react-native:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
       typescript:
-        specifier: 'catalog:'
+        specifier: catalog:node
         version: 6.0.3
 
   packages/native/display:
@@ -375,28 +379,28 @@ importers:
         specifier: workspace:*
         version: link:../core
       '@types/jest':
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 30.0.0
       '@types/react':
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 19.3.0
       expo:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 58.0.26(@babel/core@7.29.13(supports-color@8.1.1))(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(expo-router@58.0.32)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.14.0(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
       jest:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 30.5.2(@types/node@26.6.6)(supports-color@8.1.1)
       jest-expo:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 58.0.15(048f72eba2cb72778392de562af8f947)
       react:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 19.3.0
       react-native:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
       typescript:
-        specifier: 'catalog:'
+        specifier: catalog:node
         version: 6.0.3
 
   packages/native/inputs:
@@ -405,28 +409,28 @@ importers:
         specifier: workspace:*
         version: link:../core
       '@types/jest':
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 30.0.0
       '@types/react':
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 19.3.0
       expo:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 58.0.26(@babel/core@7.29.13(supports-color@8.1.1))(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(expo-router@58.0.32)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.14.0(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
       jest:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 30.5.2(@types/node@26.6.6)(supports-color@8.1.1)
       jest-expo:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 58.0.15(048f72eba2cb72778392de562af8f947)
       react:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 19.3.0
       react-native:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
       typescript:
-        specifier: 'catalog:'
+        specifier: catalog:node
         version: 6.0.3
 
   packages/native/mock-device:
@@ -435,28 +439,28 @@ importers:
         specifier: workspace:*
         version: link:../core
       '@types/jest':
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 30.0.0
       '@types/react':
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 19.3.0
       expo:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 58.0.26(@babel/core@7.29.13(supports-color@8.1.1))(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(expo-router@58.0.32)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.14.0(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
       jest:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 30.5.2(@types/node@26.6.6)(supports-color@8.1.1)
       jest-expo:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 58.0.15(048f72eba2cb72778392de562af8f947)
       react:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 19.3.0
       react-native:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
       typescript:
-        specifier: 'catalog:'
+        specifier: catalog:node
         version: 6.0.3
 
   packages/native/motion:
@@ -465,28 +469,28 @@ importers:
         specifier: workspace:*
         version: link:../core
       '@types/jest':
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 30.0.0
       '@types/react':
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 19.3.0
       expo:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 58.0.26(@babel/core@7.29.13(supports-color@8.1.1))(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(expo-router@58.0.32)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.14.0(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
       jest:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 30.5.2(@types/node@26.6.6)(supports-color@8.1.1)
       jest-expo:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 58.0.15(048f72eba2cb72778392de562af8f947)
       react:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 19.3.0
       react-native:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
       typescript:
-        specifier: 'catalog:'
+        specifier: catalog:node
         version: 6.0.3
 
   packages/native/speech:
@@ -495,29 +499,31 @@ importers:
         specifier: workspace:*
         version: link:../core
       '@types/jest':
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 30.0.0
       '@types/react':
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 19.3.0
       expo:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 58.0.26(@babel/core@7.29.13(supports-color@8.1.1))(@expo/dom-webview@58.0.2)(@expo/log-box@58.0.15)(@expo/metro-runtime@58.0.17)(expo-router@58.0.32)(react-dom@19.3.0(react@19.3.0))(react-native-worklets@0.14.0(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1))(react-native@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)(supports-color@8.1.1)(typescript@6.0.3)
       jest:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 30.5.2(@types/node@26.6.6)(supports-color@8.1.1)
       jest-expo:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 58.0.15(048f72eba2cb72778392de562af8f947)
       react:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 19.3.0
       react-native:
-        specifier: 'catalog:'
+        specifier: catalog:expo
         version: 0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
       typescript:
-        specifier: 'catalog:'
+        specifier: catalog:node
         version: 6.0.3
+
+  tooling/tsconfig: {}
 
 packages:
 

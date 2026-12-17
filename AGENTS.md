@@ -42,6 +42,12 @@ changes, say so in the pull request so their pages get updated.
 
 `pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm lint` (Biome), `pnpm format`, `pnpm changeset`.
 
+Workspace packages resolve each other's `src/` through the `@nosebridge/source` export condition
+(`tooling/tsconfig`), so `typecheck` and `test` never wait for builds. Run `pnpm build` before
+`expo prebuild` or a native build: the config plugin and npm consumers use `build/`. Versions shared
+by several packages come from the named catalogs in `pnpm-workspace.yaml` (`catalog:expo`,
+`catalog:node`).
+
 Human-facing contributor guide: [CONTRIBUTING.md](CONTRIBUTING.md); keep it in step with this file.
 Releases: a changeset per user-visible package change; `.github/workflows/release.yml` opens the
 version pull request and publishes to npm when it merges.
