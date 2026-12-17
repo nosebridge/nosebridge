@@ -8,9 +8,9 @@ Don't open an issue: follow [SECURITY.md](SECURITY.md).
 
 ## Before you start
 
-- **Bugs and features**: open an [issue](https://github.com/Docutiv-Inc/nosebridge/issues/new/choose)
+- **Bugs and features**: open an [issue](https://github.com/nosebridge/nosebridge/issues/new/choose)
   first for anything bigger than a small fix, so we can agree on the approach before you write it.
-- **Questions**: use [Discussions](https://github.com/Docutiv-Inc/nosebridge/discussions).
+- **Questions**: use [Discussions](https://github.com/nosebridge/nosebridge/discussions).
 - **Problems in Meta's toolkit itself** (not in the bridge) belong in Meta's repos:
   [meta-wearables-dat-ios](https://github.com/meta/meta-wearables-dat-ios) and
   [meta-wearables-dat-android](https://github.com/meta/meta-wearables-dat-android).
@@ -26,7 +26,7 @@ You need:
 - No glasses needed: the example app runs against simulated glasses (`@nosebridge/mock-device`)
 
 ```sh
-git clone https://github.com/Docutiv-Inc/nosebridge.git
+git clone https://github.com/nosebridge/nosebridge.git
 cd nosebridge
 pnpm install
 pnpm build
@@ -35,35 +35,36 @@ pnpm build
 Run the example app, which uses every package:
 
 ```sh
-cd apps/example
+cd apps/phone-example
 npx expo run:ios   # or: npx expo run:android
 ```
 
 On a simulator or emulator it starts with simulated Meta Ray-Ban Display glasses. See
-[apps/example/README.md](apps/example/README.md) for real glasses and the end-to-end tests.
+[apps/phone-example/README.md](apps/phone-example/README.md) for real glasses and the end-to-end tests.
 
 ## Repository layout
 
-| Path                      | What's there                                                  |
-| ------------------------- | ------------------------------------------------------------- |
-| `packages/<name>/src`     | TypeScript API, one package per DAT module                    |
-| `packages/<name>/ios`     | Swift (Expo Modules API) and podspec                          |
-| `packages/<name>/android` | Kotlin (Expo Modules API) and `build.gradle`                  |
-| `packages/core/plugin`    | Expo config plugin (Info.plist, entitlements, manifest)       |
-| `apps/example`            | Example app; part of the documentation, so keep it readable   |
-| `apps/web`                | Docs site, [docs.nosebridge.dev](https://docs.nosebridge.dev) |
-| `apps/landing`            | Landing page, [nosebridge.dev](https://nosebridge.dev)        |
-| `infra`                   | Azure hosting for both sites                                  |
-| `docs/PLAN.md`            | Status, decisions and native build pitfalls already solved    |
+| Path                             | What's there                                                |
+| -------------------------------- | ----------------------------------------------------------- |
+| `packages/native/<name>/src`     | TypeScript API, one package per DAT module                  |
+| `packages/native/<name>/ios`     | Swift (Expo Modules API) and podspec                        |
+| `packages/native/<name>/android` | Kotlin (Expo Modules API) and `build.gradle`                |
+| `packages/native/core/plugin`    | Expo config plugin (Info.plist, entitlements, manifest)     |
+| `apps/phone-example`             | Example app; part of the documentation, so keep it readable |
+| `tooling/scripts`                | Repo scripts: Meta's API reference, npm trusted publishing  |
+| `docs/native/PLAN.md`            | Status, decisions and native build pitfalls already solved  |
+
+The docs site ([docs.nosebridge.dev](https://docs.nosebridge.dev)) and the landing page
+([nosebridge.dev](https://nosebridge.dev)) are not in this repository yet.
 
 [AGENTS.md](AGENTS.md) has the detailed conventions (it doubles as the guide for coding agents).
-Read [docs/PLAN.md](docs/PLAN.md) before changing podspecs, `packages/core/ios/nosebridge_dat.rb`
+Read [docs/native/PLAN.md](docs/native/PLAN.md) before changing podspecs, `packages/native/core/ios/nosebridge_dat.rb`
 or the config plugin: the native linking there is subtle.
 
 ## Making a change
 
 1. Branch from `main`.
-2. Make the change, with tests where it makes sense (`packages/*/src/__tests__`, Jest).
+2. Make the change, with tests where it makes sense (`packages/native/*/src/__tests__`, Jest).
 3. Check it:
 
    ```sh
@@ -74,17 +75,17 @@ or the config plugin: the native linking there is subtle.
    ```
 
 4. If it changes a published package, add a changeset (below).
-5. If it changes a public API, update the docs pages in `apps/web/src/content/docs` and, where it
-   shows, the example app, the README and the landing page snippets (`apps/landing/src/lib/snippets.ts`).
+5. If it changes a public API, update the example app and the README where it shows, and say so in
+   the pull request so the docs site gets updated.
 6. Open a pull request. CI runs lint, typecheck and tests, and the iOS end-to-end flows on a
-   simulator. Pull requests that touch a site also get a preview link.
+   simulator.
 
 ### Native code
 
 - Match Meta's exact signatures: `pnpm sdk-reference` downloads the DAT Swift interfaces and
   Android reference into `.sdk-reference/` (ignored by git). Never commit Meta's binaries or docs.
 - Behaviour must match on iOS and Android. Error codes are shared `SCREAMING_SNAKE` strings
-  (`packages/core/src/errors.ts`), mapped in `NBException.swift` and `NBException.kt`.
+  (`packages/native/core/src/errors.ts`), mapped in `NBException.swift` and `NBException.kt`.
 - Keep frames out of JS: render natively or use a frame processor.
 - Say in the pull request what you tested on: simulator, emulator, which phone, which glasses.
   Maintainers test on hardware before a release, but it helps to know.
@@ -100,7 +101,7 @@ pnpm changeset
 
 Pick the packages, the bump (`patch` for fixes, `minor` for features while we're at 0.x) and write
 one or two sentences for the changelog, from the user's point of view. Commit the generated file
-with your change. Docs, example app, CI and site changes don't need one.
+with your change. Docs, example app and CI changes don't need one.
 
 `core`, `camera`, `display` and `mock-device` share one version. The experimental packages
 (`inputs`, `motion`, `speech`) are versioned on their own and stay 0.x while Meta keeps those
@@ -121,12 +122,16 @@ publishes the new versions to npm with provenance and creates the GitHub release
 npm authentication is [trusted publishing](https://docs.npmjs.com/trusted-publishers) only, with
 no tokens: each `@nosebridge/*` package on npmjs.com trusts `release.yml` in this repository. npm
 accepts that before a package's first publish, so CI publishes new packages too. A new package
-gets its line in `scripts/npm-trust.sh` before its first release, and an `@nosebridge` org owner
+gets its line in `tooling/scripts/npm-trust.sh` before its first release, and an `@nosebridge` org owner
 runs it from a terminal (npm asks for a 2FA check; packages already trusted are skipped):
 
 ```sh
-sh scripts/npm-trust.sh
+sh tooling/scripts/npm-trust.sh
 ```
+
+npm allows one trusted publisher per package. Packages first published from the old
+`Docutiv-Inc/nosebridge` repository still trust it: the script lists them, and their old trust is
+revoked (`npm trust revoke <package> --id <id>`) before running it again.
 
 ## License
 

@@ -10,13 +10,9 @@
       "**",
       "!**/build",
       "!**/dist",
-      "!**/.astro",
       "!**/.expo",
       "!**/ios",
       "!**/android",
-      "!apps/web",
-      "!apps/landing/src/components/ui",
-      "!apps/landing/public",
       "!.changeset/*.md",
       "!**/CHANGELOG.md"
     ]
@@ -26,11 +22,6 @@
     "indentStyle": "space",
     "indentWidth": 2,
     "lineWidth": 100
-  },
-  "css": {
-    "parser": {
-      "tailwindDirectives": true
-    }
   },
   "javascript": {
     "formatter": {
@@ -58,18 +49,5 @@
         "organizeImports": "on"
       }
     }
-  },
-  "overrides": [
-    {
-      "includes": ["**/*.astro"],
-      "linter": {
-        "rules": {
-          "correctness": {
-            "noUnusedImports": "off",
-            "noUnusedVariables": "off"
-          }
-        }
-      }
-    }
-  ]
+  }
 }

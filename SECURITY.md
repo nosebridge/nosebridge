@@ -5,7 +5,7 @@
 Please don't report security problems in public issues, discussions or pull requests.
 
 Report them privately through GitHub:
-[**Report a vulnerability**](https://github.com/Docutiv-Inc/nosebridge/security/advisories/new)
+[**Report a vulnerability**](https://github.com/nosebridge/nosebridge/security/advisories/new)
 (the Security tab › Advisories › Report a vulnerability). Include what's affected (package and
 version, iOS or Android), how to reproduce it, and the impact you expect.
 
@@ -20,8 +20,8 @@ update to the latest version before reporting.
 
 ## Scope
 
-In scope: the `@nosebridge/*` packages (TypeScript, Swift, Kotlin, the Expo config plugin), the
-example app, and the docs and landing sites in this repository.
+In scope: the `@nosebridge/*` packages (TypeScript, Swift, Kotlin, the Expo config plugin) and
+the example app in this repository.
 
 Out of scope, report these to their owners:
 

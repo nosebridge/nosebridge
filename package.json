@@ -17,8 +17,8 @@
     "clean": "turbo run clean && rm -rf node_modules",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "turbo run build --filter='./packages/*' && changeset publish",
-    "sdk-reference": "sh scripts/fetch-sdk-reference.sh"
+    "release": "turbo run build --filter='./packages/*/*' && changeset publish",
+    "sdk-reference": "sh tooling/scripts/fetch-sdk-reference.sh"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",

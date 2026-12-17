@@ -13,4 +13,4 @@
 - [ ] `pnpm lint`, `pnpm typecheck` and `pnpm test` pass
 - [ ] A changeset (`pnpm changeset`) if a published package changes
 - [ ] Works the same on iOS and Android, or the difference is documented
-- [ ] Docs (`apps/web`), README and example app updated if a public API changed
+- [ ] README and example app updated if a public API changed (and noted for the docs site)

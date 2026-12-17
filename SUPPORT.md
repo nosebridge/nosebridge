@@ -1,9 +1,9 @@
 # Getting help
 
 - **Documentation**: [docs.nosebridge.dev](https://docs.nosebridge.dev) covers setup, every
-  package, and error codes. The [example app](apps/example) shows each feature in working code.
-- **Questions and ideas**: [GitHub Discussions](https://github.com/Docutiv-Inc/nosebridge/discussions).
-- **Bugs**: [open an issue](https://github.com/Docutiv-Inc/nosebridge/issues/new/choose) with the
+  package, and error codes. The [example app](apps/phone-example) shows each feature in working code.
+- **Questions and ideas**: [GitHub Discussions](https://github.com/nosebridge/nosebridge/discussions).
+- **Bugs**: [open an issue](https://github.com/nosebridge/nosebridge/issues/new/choose) with the
   versions, platform and a way to reproduce it.
 - **Security problems**: see [SECURITY.md](SECURITY.md), never a public issue.
 

@@ -3,7 +3,7 @@
   "changelog": [
     "@changesets/changelog-github",
     {
-      "repo": "Docutiv-Inc/nosebridge"
+      "repo": "nosebridge/nosebridge"
     }
   ],
   "commit": false,

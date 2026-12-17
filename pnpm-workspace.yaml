@@ -1,6 +1,6 @@
 packages:
   - apps/*
-  - packages/*
+  - packages/*/*
 
 # Versions shared by every workspace package (`catalog:` in package.json).
 catalog:
@@ -18,8 +18,3 @@ catalog:
 allowBuilds:
   "@parcel/watcher": false
   unrs-resolver: false
-  esbuild: true
-  sharp: true
-
-minimumReleaseAgeExclude:
-  - lucide-react@1.82.0

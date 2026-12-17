@@ -25,12 +25,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
-      - run: pnpm turbo run build typecheck test --filter='./packages/*' --filter=@nosebridge/example
+      - run: pnpm turbo run build typecheck test --filter='./packages/*/*' --filter=@nosebridge/phone-example
 
   e2e-ios:
     name: E2E (iOS simulator)
     # Builds the example app for the iOS simulator and runs the Maestro flows in
-    # apps/example/.maestro against simulated glasses (@nosebridge/mock-device).
+    # apps/phone-example/.maestro against simulated glasses (@nosebridge/mock-device).
     runs-on: macos-26
     timeout-minutes: 90
     env:
@@ -53,17 +53,17 @@ jobs:
         with:
           xcode-version: latest-stable
       - run: pnpm install --frozen-lockfile
-      - run: pnpm turbo run build --filter='./packages/*'
+      - run: pnpm turbo run build --filter='./packages/*/*'
 
       - name: Recorder tests (MP4 writing, on macOS)
         run: pnpm --filter @nosebridge/camera test:native
 
       - name: Generate the iOS project
-        working-directory: apps/example
+        working-directory: apps/phone-example
         run: npx expo prebuild --platform ios
 
       - name: Build for the simulator
-        working-directory: apps/example/ios
+        working-directory: apps/phone-example/ios
         # Release embeds the JS bundle, so no Metro server is needed. Keep the default simulator
         # signing: unsigned builds can't use the keychain, and Wearables.configure() fails.
         run: |
@@ -80,7 +80,7 @@ jobs:
           echo "Using simulator $UDID"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl install "$UDID" apps/example/ios/build/dd/Build/Products/Release-iphonesimulator/Nosebridge.app
+          xcrun simctl install "$UDID" apps/phone-example/ios/build/dd/Build/Products/Release-iphonesimulator/Nosebridge.app
 
       - name: Install Maestro
         run: |
@@ -88,7 +88,7 @@ jobs:
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
 
       - name: Run Maestro flows
-        working-directory: apps/example
+        working-directory: apps/phone-example
         run: maestro test --format junit --output e2e-report.xml --test-output-dir e2e-output .maestro
 
       - name: Upload results
@@ -97,6 +97,6 @@ jobs:
         with:
           name: e2e-ios
           path: |
-            apps/example/e2e-report.xml
-            apps/example/e2e-output
+            apps/phone-example/e2e-report.xml
+            apps/phone-example/e2e-output
           if-no-files-found: ignore

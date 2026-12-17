@@ -12,8 +12,8 @@ coverage/
 
 # Expo / native
 .expo/
-apps/example/ios/
-apps/example/android/
+apps/phone-example/ios/
+apps/phone-example/android/
 **/android/.gradle/
 **/android/build/
 **/android/.cxx/
@@ -21,9 +21,6 @@ apps/example/android/
 xcuserdata/
 DerivedData/
 Pods/
-
-# Astro / Nimbus
-.astro/
 
 # Local copy of Meta's API reference (pnpm sdk-reference)
 .sdk-reference/
