@@ -2,7 +2,7 @@
 
 Simulated Meta AI glasses (MockDeviceKit) for developing and testing Nosebridge apps without hardware.
 
-Part of [Nosebridge](https://github.com/Docutiv-Inc/nosebridge), the Expo and React Native bridge for
+Part of [Nosebridge](https://github.com/nosebridge/nosebridge), the Expo and React Native bridge for
 Meta's [Wearables Device Access Toolkit](https://wearables.developer.meta.com/docs/develop/).
 
 ## Install
@@ -20,7 +20,7 @@ Rebuild your development build afterwards (`npx expo prebuild`).
 
 - [Simulated glasses guide](https://docs.nosebridge.dev/guides/simulated-glasses/)
 - [API reference](https://docs.nosebridge.dev/reference/mock-device/)
-- [Example app](https://github.com/Docutiv-Inc/nosebridge/tree/main/apps/phone-example)
+- [Example app](https://github.com/nosebridge/nosebridge/tree/main/apps/phone-example)
 
 ## License
 

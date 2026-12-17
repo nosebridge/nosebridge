@@ -1,6 +1,6 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
-  "url": "https://context7.com/docutiv-inc/nosebridge",
+  "url": "https://context7.com/nosebridge/nosebridge",
   "public_key": "pk_tzQefNLImgfyOzs6mbFjt",
   "projectTitle": "Nosebridge",
   "description": "Expo and React Native bridge for the Meta Wearables Device Access Toolkit: Ray-Ban Meta and Meta Ray-Ban Display glasses, camera streaming, photos, display UI in JSX and simulated glasses",

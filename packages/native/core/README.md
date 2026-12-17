@@ -2,7 +2,7 @@
 
 Expo / React Native bridge for the Meta Wearables Device Access Toolkit: registration, permissions, devices and sessions.
 
-Part of [Nosebridge](https://github.com/Docutiv-Inc/nosebridge), the Expo and React Native bridge for
+Part of [Nosebridge](https://github.com/nosebridge/nosebridge), the Expo and React Native bridge for
 Meta's [Wearables Device Access Toolkit](https://wearables.developer.meta.com/docs/develop/).
 
 ## Install
@@ -25,7 +25,7 @@ and rebuild (`npx expo prebuild`):
 
 - [Getting started](https://docs.nosebridge.dev/get-started/installation/)
 - [API reference](https://docs.nosebridge.dev/reference/core/)
-- [Example app](https://github.com/Docutiv-Inc/nosebridge/tree/main/apps/phone-example)
+- [Example app](https://github.com/nosebridge/nosebridge/tree/main/apps/phone-example)
 
 ## License
 

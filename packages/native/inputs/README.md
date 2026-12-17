@@ -5,7 +5,7 @@ Buttons, swipes and Neural Band gestures from Meta AI glasses in Expo and React 
 > **Experimental.** This wraps a feature Meta marks "dev and beta only": it works in development
 > and beta builds, not in apps released to the public, and stays at 0.x until Meta publishes it.
 
-Part of [Nosebridge](https://github.com/Docutiv-Inc/nosebridge), the Expo and React Native bridge for
+Part of [Nosebridge](https://github.com/nosebridge/nosebridge), the Expo and React Native bridge for
 Meta's [Wearables Device Access Toolkit](https://wearables.developer.meta.com/docs/develop/).
 
 ## Install
@@ -23,7 +23,7 @@ Rebuild your development build afterwards (`npx expo prebuild`).
 
 - [Inputs guide](https://docs.nosebridge.dev/experimental/inputs/)
 - [API reference](https://docs.nosebridge.dev/reference/experimental-packages/)
-- [Example app](https://github.com/Docutiv-Inc/nosebridge/tree/main/apps/phone-example)
+- [Example app](https://github.com/nosebridge/nosebridge/tree/main/apps/phone-example)
 
 ## License
 

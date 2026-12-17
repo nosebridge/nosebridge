@@ -8,7 +8,7 @@ name: Release
 #   GitHub release per package.
 #
 # npm authentication is trusted publishing only, no tokens: each package on npmjs.com trusts this
-# workflow file (Docutiv-Inc/nosebridge, release.yml), and npm exchanges the job's OIDC token for
+# workflow file (nosebridge/nosebridge, release.yml), and npm exchanges the job's OIDC token for
 # a short-lived publish token. npm accepts the trust before a package's first publish; a new
 # package gets it from tooling/scripts/npm-trust.sh before its first release.
 #
@@ -32,7 +32,7 @@ permissions:
 jobs:
   release:
     name: Version or publish
-    if: github.repository == 'Docutiv-Inc/nosebridge'
+    if: github.repository == 'nosebridge/nosebridge'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

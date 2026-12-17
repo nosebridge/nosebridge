@@ -2,7 +2,7 @@
 
 Camera streaming, photo capture and a native video preview for Meta AI glasses, for Expo and React Native.
 
-Part of [Nosebridge](https://github.com/Docutiv-Inc/nosebridge), the Expo and React Native bridge for
+Part of [Nosebridge](https://github.com/nosebridge/nosebridge), the Expo and React Native bridge for
 Meta's [Wearables Device Access Toolkit](https://wearables.developer.meta.com/docs/develop/).
 
 ## Install
@@ -27,7 +27,7 @@ and rebuild (`npx expo prebuild`):
 
 - [Camera guide](https://docs.nosebridge.dev/guides/camera/)
 - [API reference](https://docs.nosebridge.dev/reference/camera/)
-- [Example app](https://github.com/Docutiv-Inc/nosebridge/tree/main/apps/phone-example)
+- [Example app](https://github.com/nosebridge/nosebridge/tree/main/apps/phone-example)
 
 ## License
 

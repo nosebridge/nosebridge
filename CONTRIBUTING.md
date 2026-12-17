@@ -8,9 +8,9 @@ Don't open an issue: follow [SECURITY.md](SECURITY.md).
 
 ## Before you start
 
-- **Bugs and features**: open an [issue](https://github.com/Docutiv-Inc/nosebridge/issues/new/choose)
+- **Bugs and features**: open an [issue](https://github.com/nosebridge/nosebridge/issues/new/choose)
   first for anything bigger than a small fix, so we can agree on the approach before you write it.
-- **Questions**: use [Discussions](https://github.com/Docutiv-Inc/nosebridge/discussions).
+- **Questions**: use [Discussions](https://github.com/nosebridge/nosebridge/discussions).
 - **Problems in Meta's toolkit itself** (not in the bridge) belong in Meta's repos:
   [meta-wearables-dat-ios](https://github.com/meta/meta-wearables-dat-ios) and
   [meta-wearables-dat-android](https://github.com/meta/meta-wearables-dat-android).
@@ -26,7 +26,7 @@ You need:
 - No glasses needed: the example app runs against simulated glasses (`@nosebridge/mock-device`)
 
 ```sh
-git clone https://github.com/Docutiv-Inc/nosebridge.git
+git clone https://github.com/nosebridge/nosebridge.git
 cd nosebridge
 pnpm install
 pnpm build
@@ -128,6 +128,10 @@ runs it from a terminal (npm asks for a 2FA check; packages already trusted are 
 ```sh
 sh tooling/scripts/npm-trust.sh
 ```
+
+npm allows one trusted publisher per package. Packages first published from the old
+`Docutiv-Inc/nosebridge` repository still trust it: the script lists them, and their old trust is
+revoked (`npm trust revoke <package> --id <id>`) before running it again.
 
 ## License
 
