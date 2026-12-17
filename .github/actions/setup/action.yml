@@ -1,0 +1,69 @@
+name: Setup
+description: >
+  pnpm (version from package.json), Node (from .node-version), the pnpm store cache, Turbo's cache
+  and the workspace dependencies. Every job runs this after actions/checkout.
+
+inputs:
+  install:
+    description: Run `pnpm install --frozen-lockfile`.
+    default: "true"
+  turbo-cache:
+    description: >
+      Restore and save Turbo's local cache (.turbo/cache) with actions/cache. Turn it off where
+      outputs must be built fresh, such as publishing.
+    default: "true"
+  turbo-token:
+    description: Turbo remote cache token. Leave empty to use the local cache only.
+    default: ""
+  turbo-team:
+    description: Turbo remote cache team.
+    default: ""
+  turbo-api:
+    description: Turbo remote cache URL, for a self-hosted cache. Empty means Vercel's.
+    default: ""
+  turbo-signature-key:
+    description: Key that signs and verifies remote cache artifacts (turbo.json remoteCache.signature).
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .node-version
+        cache: pnpm
+
+    # Only set when a token is given: forks and repos without the secret fall back to the local
+    # cache below instead of failing on an empty remote cache configuration.
+    - name: Turbo remote cache
+      if: inputs.turbo-token != ''
+      shell: bash
+      env:
+        TOKEN: ${{ inputs.turbo-token }}
+        TEAM: ${{ inputs.turbo-team }}
+        API: ${{ inputs.turbo-api }}
+        SIGNATURE_KEY: ${{ inputs.turbo-signature-key }}
+      run: |
+        {
+          echo "TURBO_TOKEN=$TOKEN"
+          echo "TURBO_TEAM=$TEAM"
+          if [ -n "$API" ]; then echo "TURBO_API=$API"; fi
+          if [ -n "$SIGNATURE_KEY" ]; then echo "TURBO_REMOTE_CACHE_SIGNATURE_KEY=$SIGNATURE_KEY"; fi
+        } >> "$GITHUB_ENV"
+
+    # One entry per job and commit; a run restores the newest entry of the same job, from its own
+    # branch or from main. Turbo replays any task whose inputs hash matches.
+    - name: Turbo local cache
+      if: inputs.turbo-cache == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .turbo/cache
+        key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+        restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
+
+    - name: Install dependencies
+      if: inputs.install == 'true'
+      shell: bash
+      run: pnpm install --frozen-lockfile

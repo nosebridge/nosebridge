@@ -38,6 +38,7 @@
     "react-native-worklets": "0.14.0"
   },
   "devDependencies": {
+    "@expo/fingerprint": "catalog:expo",
     "@types/react": "catalog:expo",
     "typescript": "catalog:node"
   }

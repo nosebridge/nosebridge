@@ -63,24 +63,38 @@ docs/            internal notes and these records
 - **Remote cache** with signed artifacts; read-only for pull requests from forks.
 - **Builders:** native packages build with `tsc`; web, tools and other Node packages with `tsdown`
   (`isolatedDeclarations`) and test with Vitest. React Native code tests with `jest-expo`.
-- **pnpm:** named catalogs per stack (`expo`, `web`, `node`) that upgrade independently; CI jobs
-  install only the packages they need.
+- **pnpm:** named catalogs per stack (`expo`, `web`, `node`) that upgrade independently. CI
+  installs the whole workspace for now; jobs switch to filtered installs once the web and tools
+  stacks make the full install slow.
 
 ## CI
 
 ```
-plan ─► js        lint, build, typecheck, test (affected packages only)
-     ├► android   only when the native fingerprint changed
-     ├► ios-e2e   only when the native fingerprint changed
+plan ─► js        lint; build, typecheck, test for affected packages
+     ├► android   when the Android native fingerprint has no green build yet
+     ├► ios-e2e   when the example app or anything it depends on changed
      ├► templates create → install → build, when tools, templates or packages changed
      ├► sites     build + preview, when a site or its dependencies changed
      └► ci-ok     always runs; the single required check
 ```
 
-- `plan` computes affected packages (`turbo ls --affected`) and diffs the example app's native
-  fingerprint (`@expo/fingerprint`) against the base branch.
-- Native jobs cache Gradle, ccache and CocoaPods.
-- One composite action (`.github/actions/setup`) installs pnpm, Node and the Turbo cache settings.
+`templates` and `sites` are added with the first template and the first site.
+
+- `plan` computes affected packages with `turbo ls --affected` against the pull request base (or
+  the previous `main` commit); the list includes dependents. A change to the CI workflow or the
+  setup action runs every job.
+- **Android** is skipped when its native fingerprint (`@expo/fingerprint`) already built green:
+  after a green build the job saves an empty cache entry keyed on the fingerprint, and `plan`
+  looks the key up. JS-only changes keep the fingerprint. Entries saved on `main` serve every
+  pull request; entries saved on a pull request serve that pull request's later pushes.
+- **iOS E2E** runs whenever the example app is affected, fingerprint or not: the Maestro flows
+  test the JS too.
+- Native jobs cache Gradle (dependencies and build cache, written from `main` only), CocoaPods
+  and Swift packages. No ccache: React Native ships its core prebuilt, so little C++ is compiled.
+- One composite action (`.github/actions/setup`) installs pnpm, Node, dependencies and Turbo's
+  cache: the remote cache when `TURBO_TOKEN` (secret) and `TURBO_TEAM` / `TURBO_API` (variables)
+  are set, plus a per-job local cache in `actions/cache`. The release job uses no Turbo cache.
+- Actions are pinned to commit SHAs.
 
 ## Releases
 
