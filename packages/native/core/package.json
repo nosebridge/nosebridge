@@ -18,6 +18,7 @@
   ],
   "exports": {
     ".": {
+      "@nosebridge/source": "./src/index.ts",
       "types": "./build/index.d.ts",
       "react-native": "./src/index.ts",
       "default": "./build/index.js"
@@ -63,15 +64,15 @@
     "provenance": true
   },
   "devDependencies": {
-    "@expo/config-plugins": "catalog:",
-    "@types/jest": "catalog:",
-    "@types/react": "catalog:",
-    "expo": "catalog:",
-    "jest": "catalog:",
-    "jest-expo": "catalog:",
-    "react": "catalog:",
-    "react-native": "catalog:",
-    "typescript": "catalog:",
+    "@expo/config-plugins": "catalog:expo",
+    "@types/jest": "catalog:expo",
+    "@types/react": "catalog:expo",
+    "expo": "catalog:expo",
+    "jest": "catalog:expo",
+    "jest-expo": "catalog:expo",
+    "react": "catalog:expo",
+    "react-native": "catalog:expo",
+    "typescript": "catalog:node",
     "@types/node": "^24.0.0"
   },
   "peerDependencies": {

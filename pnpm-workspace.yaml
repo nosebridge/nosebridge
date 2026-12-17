@@ -1,18 +1,22 @@
 packages:
   - apps/*
   - packages/*/*
+  - tooling/*
 
-# Versions shared by every workspace package (`catalog:` in package.json).
-catalog:
-  expo: ~58.0.26
-  react: 19.3.0
-  react-native: 0.88.1
-  "@types/react": ~19.3.0
-  "@types/jest": ^30.0.0
-  jest: ^30.0.0
-  jest-expo: ~58.0.15
-  typescript: ~6.0.3
-  "@expo/config-plugins": ^58.0.13
+# Versions shared by workspace packages, one catalog per stack so each upgrades on its own
+# (`catalog:<name>` in package.json). `expo` moves with the Expo SDK; `node` is repo tooling.
+catalogs:
+  expo:
+    expo: ~58.0.26
+    react: 19.3.0
+    react-native: 0.88.1
+    "@types/react": ~19.3.0
+    "@types/jest": ^30.0.0
+    jest: ^30.0.0
+    jest-expo: ~58.0.15
+    "@expo/config-plugins": ^58.0.13
+  node:
+    typescript: ~6.0.3
 
 # Native/prebuilt binaries whose install scripts we don't need.
 allowBuilds:

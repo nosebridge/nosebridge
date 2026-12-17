@@ -5,7 +5,7 @@
     "lib": ["ES2023", "DOM"],
     "module": "preserve",
     "moduleResolution": "bundler",
-    "customConditions": ["react-native"],
+    "customConditions": ["@nosebridge/source", "react-native"],
     "jsx": "react-jsx",
     "strict": true,
     "noUncheckedIndexedAccess": true,
