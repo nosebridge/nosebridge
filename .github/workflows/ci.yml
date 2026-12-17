@@ -50,14 +50,14 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - run: pnpm install --frozen-lockfile
-      - run: pnpm turbo run build --filter='./packages/*'
+      - run: pnpm turbo run build --filter='./packages/*/*'
 
       - name: Generate the Android project
-        working-directory: apps/example
+        working-directory: apps/phone-example
         run: npx expo prebuild --platform android
 
       - name: Build the APK
-        working-directory: apps/example/android
+        working-directory: apps/phone-example/android
         # Release embeds the JS bundle and is signed with the debug key, so it installs as is.
         # arm64 only: what phones run, and it keeps the native build short.
         # --continue: report every module that fails to compile, not just the first.
@@ -67,7 +67,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nosebridge-example-android
-          path: apps/example/android/app/build/outputs/apk/release/*.apk
+          path: apps/phone-example/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
   e2e-ios:
