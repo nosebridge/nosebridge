@@ -81,8 +81,10 @@ or the config plugin: the native linking there is subtle.
 4. If it changes a published package, add a changeset (below).
 5. If it changes a public API, update the example app and the README where it shows, and say so in
    the pull request so the docs site gets updated.
-6. Open a pull request. CI runs lint, typecheck and tests, and the iOS end-to-end flows on a
-   simulator.
+6. Open a pull request. CI lints everything, then builds, typechecks and tests the packages your
+   change affects (and their dependents). The iOS end-to-end flows run when the example app or a
+   package it uses changed; the Android build runs when native code or native dependencies
+   changed. `ci-ok` sums them up and is the check that must pass.
 
 ### Native code
 

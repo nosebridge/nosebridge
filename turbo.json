@@ -3,6 +3,9 @@
   "ui": "tui",
   "envMode": "strict",
   "globalDependencies": ["tooling/tsconfig/*.json"],
+  "remoteCache": {
+    "signature": true
+  },
   "tasks": {
     "transit": {
       "dependsOn": ["^transit"]

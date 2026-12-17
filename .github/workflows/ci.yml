@@ -1,5 +1,14 @@
 name: CI
 
+# plan ──► js        lint always; build, typecheck, test for affected packages
+#      ├─► android   when the Android native fingerprint has no green build yet
+#      ├─► ios-e2e   when the example app or anything it depends on changed
+#      └─► ci-ok     always runs; the one required check on main
+#
+# "Affected" is `turbo ls --affected` against the pull request base (or the previous main commit),
+# which includes dependents: a change in @nosebridge/core marks every package and the example app.
+# Changing this workflow or the setup action runs every job.
+
 on:
   push:
     branches: [main]
@@ -12,25 +21,114 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+  DO_NOT_TRACK: "1"
+
 jobs:
-  js:
-    name: Lint, typecheck, test
+  plan:
+    name: Plan
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      packages: ${{ steps.affected.outputs.packages }}
+      ios: ${{ steps.affected.outputs.ios }}
+      android: ${{ steps.affected.outputs.android == 'true' && steps.android-marker.outputs.cache-hit != 'true' }}
+      android-key: ${{ steps.fingerprint.outputs.android-key }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          fetch-depth: 0 # --affected compares with the base commit
+      - uses: ./.github/actions/setup
+        with:
+          turbo-cache: "false"
+
+      - name: Affected packages
+        id: affected
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # No usable base (a new branch, a force push, a missing commit): treat everything as
+          # changed.
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "::notice::No base commit to compare with; running everything."
+            BASE=""
+          fi
+
+          if [ -n "$BASE" ]; then
+            packages=$(TURBO_SCM_BASE="$BASE" pnpm -s turbo ls --affected --output=json | jq -c '[.packages.items[].name]')
+            ci_changed=$(git diff --name-only "$BASE" HEAD -- .github/workflows/ci.yml .github/actions | head -1)
+          else
+            packages=$(pnpm -s turbo ls --output=json | jq -c '[.packages.items[].name]')
+            ci_changed=yes
+          fi
+
+          example=$(jq -r 'index("@nosebridge/phone-example") != null' <<< "$packages")
+          run_all=$([ -n "$ci_changed" ] && echo true || echo false)
+
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+          echo "ios=$([ "$example" = true ] || [ "$run_all" = true ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "android=$([ "$example" = true ] || [ "$run_all" = true ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Affected packages"
+            jq -r 'if length == 0 then "None" else .[] | "- `\(.)`" end' <<< "$packages"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The fingerprint hashes what the native build compiles: every autolinked module's native
+      # sources, config plugins, app config and assets, native dependency versions. JS-only changes
+      # keep it, so a fingerprint that already built green is not built again.
+      - name: Android native fingerprint
+        id: fingerprint
+        if: steps.affected.outputs.android == 'true'
+        env:
+          # Inputs the fingerprint can't see: this workflow, the setup action, and the core config
+          # plugin's sources (the fingerprint reads its build output, which isn't built here).
+          EXTRA: ${{ hashFiles('.github/workflows/ci.yml', '.github/actions/setup/action.yml', 'packages/native/core/plugin/src/**') }}
+        run: |
+          hash=$(pnpm --filter @nosebridge/phone-example exec fingerprint fingerprint:generate --platform android | jq -r .hash)
+          echo "android-key=android-green-$hash-$EXTRA" >> "$GITHUB_OUTPUT"
+
+      - name: Android already built?
+        id: android-marker
+        if: steps.affected.outputs.android == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .android-green
+          key: ${{ steps.fingerprint.outputs.android-key }}
+          lookup-only: true
+
+  js:
+    name: Lint, build, typecheck, test
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          turbo-token: ${{ secrets.TURBO_TOKEN }}
+          turbo-team: ${{ vars.TURBO_TEAM }}
+          turbo-api: ${{ vars.TURBO_API }}
+          turbo-signature-key: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
+
       - run: pnpm lint
-      - run: pnpm turbo run build typecheck test --filter='./packages/*/*' --filter=@nosebridge/phone-example
+
+      # Turbo adds the builds the affected packages depend on (dependsOn ^build), from cache when
+      # their inputs haven't changed.
+      - name: Build, typecheck, test (affected)
+        if: needs.plan.outputs.packages != '[]'
+        env:
+          PACKAGES: ${{ needs.plan.outputs.packages }}
+        run: |
+          mapfile -t filters < <(jq -r '.[] | "--filter=\(.)"' <<< "$PACKAGES")
+          pnpm turbo run build typecheck test "${filters[@]}"
 
   android:
     name: Android build
     # Compiles every @nosebridge/* Android module by building the example app, and uploads an
     # APK that installs on a phone with `adb install` (no Metro needed).
+    needs: plan
+    if: needs.plan.outputs.android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -38,18 +136,23 @@ jobs:
       # glasses (simulated ones are only turned on automatically in an emulator).
       EXPO_PUBLIC_E2E: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
         with:
-          node-version: 24
-          cache: pnpm
-      - uses: actions/setup-java@v4
+          turbo-token: ${{ secrets.TURBO_TOKEN }}
+          turbo-team: ${{ vars.TURBO_TEAM }}
+          turbo-api: ${{ vars.TURBO_API }}
+          turbo-signature-key: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
-      - run: pnpm install --frozen-lockfile
+      # Caches Gradle's dependencies, wrapper and build cache. Saved from main only; pull requests
+      # read it.
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
       - run: pnpm turbo run build --filter='./packages/*/*'
 
       - name: Generate the Android project
@@ -61,19 +164,30 @@ jobs:
         # Release embeds the JS bundle and is signed with the debug key, so it installs as is.
         # arm64 only: what phones run, and it keeps the native build short.
         # --continue: report every module that fails to compile, not just the first.
-        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --continue --stacktrace
+        # --build-cache: reuse task outputs from the Gradle cache restored above.
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --build-cache --continue --stacktrace
 
       - name: Upload the APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nosebridge-example-android
           path: apps/phone-example/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
-  e2e-ios:
+      # Records that this fingerprint built green, so plan skips it next time.
+      - name: Mark the fingerprint as built
+        run: touch .android-green
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .android-green
+          key: ${{ needs.plan.outputs.android-key }}
+
+  ios-e2e:
     name: E2E (iOS simulator)
     # Builds the example app for the iOS simulator and runs the Maestro flows in
     # apps/phone-example/.maestro against simulated glasses (@nosebridge/mock-device).
+    needs: plan
+    if: needs.plan.outputs.ios == 'true'
     runs-on: macos-26
     timeout-minutes: 90
     env:
@@ -85,20 +199,22 @@ jobs:
       # past the default wait the run fails before any flow starts.
       MAESTRO_DRIVER_STARTUP_TIMEOUT: "300000"
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
         with:
-          node-version: 24
-          cache: pnpm
-      - uses: actions/setup-java@v4
+          turbo-token: ${{ secrets.TURBO_TOKEN }}
+          turbo-team: ${{ vars.TURBO_TEAM }}
+          turbo-api: ${{ vars.TURBO_API }}
+          turbo-signature-key: ${{ secrets.TURBO_REMOTE_CACHE_SIGNATURE_KEY }}
+      # Maestro runs on the JVM.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 17
-      - uses: maxim-lobanov/setup-xcode@v1
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
         with:
           xcode-version: latest-stable
-      - run: pnpm install --frozen-lockfile
+
       - run: pnpm turbo run build --filter='./packages/*/*'
 
       - name: Recorder tests (MP4 writing, on macOS)
@@ -106,7 +222,30 @@ jobs:
 
       - name: Generate the iOS project
         working-directory: apps/phone-example
-        run: npx expo prebuild --platform ios
+        # Pods are installed below, after their cache is restored.
+        run: npx expo prebuild --platform ios --no-install
+
+      - name: Pods cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            apps/phone-example/ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: pods-${{ runner.os }}-${{ hashFiles('apps/phone-example/ios/Podfile', 'apps/phone-example/ios/Podfile.properties.json', 'packages/native/*/ios/*.podspec', 'pnpm-lock.yaml') }}
+          restore-keys: pods-${{ runner.os }}-
+
+      # Swift packages (Meta's Wearables Device Access Toolkit) resolved by Xcode into the derived
+      # data folder.
+      - name: Swift packages cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: apps/phone-example/ios/build/dd/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('packages/native/*/ios/*.podspec') }}
+          restore-keys: spm-${{ runner.os }}-
+
+      - name: Install pods
+        working-directory: apps/phone-example/ios
+        run: pod install
 
       - name: Build for the simulator
         working-directory: apps/phone-example/ios
@@ -139,10 +278,28 @@ jobs:
 
       - name: Upload results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-ios
           path: |
             apps/phone-example/e2e-report.xml
             apps/phone-example/e2e-output
           if-no-files-found: ignore
+
+  ci-ok:
+    name: ci-ok
+    # The only check the main ruleset requires: jobs come and go with what a change touches, and
+    # a skipped job counts as passed. Anything other than success or skipped fails it.
+    needs: [plan, js, android, ios-e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Allow-list, not deny-list: besides failure and cancelled, a job GitHub couldn't give a
+      # runner ends as "abandoned".
+      - name: All needed jobs passed or were skipped
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          jq -e 'all(.[]; . == "success" or . == "skipped")' <<< "$RESULTS" > /dev/null
