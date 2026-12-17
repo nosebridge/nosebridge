@@ -111,7 +111,9 @@ plan ─► js        lint; build, typecheck, test for affected packages
 - Pull requests: Conventional Commit titles, squash-merged, linear history, one required check
   (`ci-ok`).
 - Issues: forms with a required Area field; a workflow turns it into an `area:` label.
-- Pull requests get `area:`, `pkg:` and `platform:` labels from the labeler.
+- Pull requests get `area:`, `pkg:` and `platform:` labels from the labeler, on `pull_request`
+  (GitHub blocks `pull_request_target` in public repositories by default); fork pull requests are
+  labeled by hand.
 - CODEOWNERS per area.
 
 ## Open

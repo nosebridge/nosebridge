@@ -1,12 +1,19 @@
 name: Labeler
 
-# Labels pull requests by the files they change (rules in .github/labeler.yml). Runs on
-# pull_request_target so it can label pull requests from forks too; it never checks out or runs
-# their code. Actions are pinned to a commit, as for every workflow with write access.
+# Labels pull requests by the files they change (rules in .github/labeler.yml).
+#
+# Runs on pull_request, not pull_request_target: GitHub blocks pull_request_target in public
+# repositories unless an Actions policy allows it. On pull_request, pull requests from forks and
+# from Dependabot get a read-only token, so this job skips them; Dependabot sets its own labels
+# (.github/dependabot.yml) and maintainers label fork pull requests by hand.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
+
+concurrency:
+  group: labeler-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -14,6 +21,7 @@ permissions:
 
 jobs:
   label:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
