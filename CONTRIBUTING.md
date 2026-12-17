@@ -118,7 +118,8 @@ features in beta.
 Use [Conventional Commits](https://www.conventionalcommits.org) for pull request titles, such as
 `fix(camera): stop the stream when the session ends`. Pull requests are squash-merged, so the
 title becomes the commit on `main`. The labeler adds `area:`, `pkg:` and `platform:` labels from
-the files you change; issues get their `area:` label from the Area field of the issue form.
+the files you change (on pull requests from forks a maintainer adds them); issues get their `area:`
+label from the Area field of the issue form.
 
 ## Releases (maintainers)
 
