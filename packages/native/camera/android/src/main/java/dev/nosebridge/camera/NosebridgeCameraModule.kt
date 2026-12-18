@@ -2,6 +2,7 @@ package dev.nosebridge.camera
 
 import com.meta.wearable.dat.camera.addCamera
 import dev.nosebridge.core.NBDeviceSession
+import dev.nosebridge.core.notConstructible
 import dev.nosebridge.core.unwrap
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.jni.worklets.Worklet
@@ -19,6 +20,7 @@ class NosebridgeCameraModule : Module() {
     }
 
     Class("Camera", NBCamera::class) {
+      Constructor { notConstructible("Camera") }
       Property("state") { ref: NBCamera -> CameraMap.cameraState(ref.camera.state.value) }
       Property("stream") { ref: NBCamera -> ref.stream }
       Property("photo") { ref: NBCamera -> ref.photo }
@@ -26,6 +28,7 @@ class NosebridgeCameraModule : Module() {
     }
 
     Class("CameraStream", NBCameraStream::class) {
+      Constructor { notConstructible("CameraStream") }
       Property("state") { ref: NBCameraStream -> CameraMap.streamState(ref.stream.state.value) }
       Property("configuration") { ref: NBCameraStream -> CameraMap.configuration(ref.configuration) }
       Function("start") { ref: NBCameraStream -> ref.start() }
@@ -46,6 +49,7 @@ class NosebridgeCameraModule : Module() {
     }
 
     Class("CameraPhoto", NBCameraPhoto::class) {
+      Constructor { notConstructible("CameraPhoto") }
       Property("state") { ref: NBCameraPhoto -> ref.state }
       // The capability starts with the camera on Android.
       Function("start") { _: NBCameraPhoto -> }

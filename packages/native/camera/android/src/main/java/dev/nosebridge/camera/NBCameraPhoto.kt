@@ -13,6 +13,7 @@ import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.sharedobjects.SharedObject
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -34,7 +35,7 @@ class NBCameraPhoto(appContext: AppContext, private val photo: Photo) : SharedOb
   val state: String get() = CameraMap.photoState(photo.state.value)
 
   init {
-    scope.launch {
+    scope.launch(start = CoroutineStart.UNDISPATCHED) {
       photo.state.drop(1).collect { emit("onStateChange", mapOf("state" to CameraMap.photoState(it))) }
     }
     scope.launch {

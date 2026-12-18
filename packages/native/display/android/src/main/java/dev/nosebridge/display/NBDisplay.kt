@@ -16,6 +16,7 @@ import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.sharedobjects.SharedObject
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -36,8 +37,9 @@ class NBDisplay(
   private var playerJob: Job? = null
 
   init {
-    // `state` is a StateFlow: JS reads the current value from the `state` property.
-    scope.launch {
+    // `state` is a StateFlow: JS reads the current value from the `state` property. Subscribe
+    // before returning to JS (UNDISPATCHED), or drop(1) can swallow a change made in between.
+    scope.launch(start = CoroutineStart.UNDISPATCHED) {
       display.state.drop(1).collect { emit("onStateChange", mapOf("state" to DisplayMap.state(it))) }
     }
   }
@@ -65,8 +67,8 @@ class NBDisplay(
     val newPlayer = VideoPlayer(source = VideoSource.Url(uri), codec = VideoCodec.MP4)
     display.sendContent { video(player = newPlayer) }.orThrow()
     player = newPlayer
-    playerJob = scope.launch {
-      launch {
+    playerJob = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+      launch(start = CoroutineStart.UNDISPATCHED) {
         newPlayer.state.drop(1).collect { state ->
           DisplayMap.videoEvent(state)?.let { emit("onVideoEvent", mapOf("type" to it)) }
         }

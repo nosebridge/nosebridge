@@ -87,8 +87,8 @@ class NBRecorder(
     val keyFrame = Hevc.isKeyFrame(bytes)
     if (videoTrack < 0) {
       // A passthrough file must start on a key frame, with the parameter sets that describe it.
-      val config = hevcConfig ?: return
       if (!keyFrame) return
+      val config = hevcConfig ?: Hevc.parameterSets(bytes)?.also { hevcConfig = it } ?: return
       val format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_HEVC, w, h).apply {
         setByteBuffer("csd-0", ByteBuffer.wrap(config))
       }
@@ -312,24 +312,51 @@ class NBRecorder(
 
 /** HEVC Annex-B helpers. */
 object Hevc {
+  private const val VPS = 32
+  private const val SPS = 33
+  private const val PPS = 34
+  private val START_CODE = byteArrayOf(0, 0, 0, 1)
+
   /** Whether the access unit holds an IRAP picture (IDR, CRA or BLA): NAL unit types 16–23. */
-  fun isKeyFrame(data: ByteArray): Boolean {
+  fun isKeyFrame(data: ByteArray): Boolean = nalUnits(data).any { (type, _) -> type in 16..23 }
+
+  /**
+   * The VPS, SPS and PPS carried in-band in an access unit, as an Annex-B `csd-0`; `null` unless all
+   * three are there. A consumer that starts mid-stream never sees the stream's codec-config frame,
+   * but key frames repeat the parameter sets.
+   */
+  fun parameterSets(data: ByteArray): ByteArray? {
+    val sets = nalUnits(data).filter { (type, _) -> type == VPS || type == SPS || type == PPS }
+    if (setOf(VPS, SPS, PPS) != sets.map { it.first }.toSet()) return null
+    val out = java.io.ByteArrayOutputStream()
+    for ((_, range) in sets) {
+      out.write(START_CODE)
+      out.write(data, range.first, range.last - range.first + 1)
+    }
+    return out.toByteArray()
+  }
+
+  /** Each NAL unit's type and the byte range of its header and payload, start code excluded. */
+  private fun nalUnits(data: ByteArray): List<Pair<Int, IntRange>> {
+    val headers = mutableListOf<Int>()
+    val starts = mutableListOf<Int>()
     var i = 0
     while (i + 3 < data.size) {
       val startCode = data[i] == 0.toByte() && data[i + 1] == 0.toByte() &&
         (data[i + 2] == 1.toByte() || (data[i + 2] == 0.toByte() && data[i + 3] == 1.toByte()))
       if (startCode) {
         val header = if (data[i + 2] == 1.toByte()) i + 3 else i + 4
-        if (header < data.size) {
-          val type = (data[header].toInt() shr 1) and 0x3F
-          if (type in 16..23) return true
-        }
+        starts += i
+        headers += header
         i = header
       } else {
         i++
       }
     }
-    return false
+    return headers.mapIndexedNotNull { index, header ->
+      val end = (starts.getOrNull(index + 1) ?: data.size) - 1
+      if (header > end) null else ((data[header].toInt() shr 1) and 0x3F) to (header..end)
+    }
   }
 }
 

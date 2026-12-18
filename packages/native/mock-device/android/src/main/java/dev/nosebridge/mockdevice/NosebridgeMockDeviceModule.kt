@@ -1,5 +1,7 @@
 package dev.nosebridge.mockdevice
 
+import android.annotation.SuppressLint
+import android.content.Context
 import android.net.Uri
 import com.meta.wearable.dat.core.types.ChargingState
 import com.meta.wearable.dat.core.types.Permission
@@ -22,6 +24,7 @@ import com.meta.wearable.dat.motion.types.Quaternion
 import com.meta.wearable.dat.motion.types.Vector3
 import dev.nosebridge.core.NBException
 import dev.nosebridge.core.NosebridgeRuntime
+import dev.nosebridge.core.notConstructible
 import dev.nosebridge.core.unwrap
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.modules.Module
@@ -29,6 +32,7 @@ import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record
 import expo.modules.kotlin.sharedobjects.SharedObject
+import java.io.File
 
 class MockVector3Record : Record {
   @Field val x: Double = 0.0
@@ -140,12 +144,32 @@ private object MockMap {
     else -> throw NBException("INVALID_ARGUMENT", "Unknown drag action '$value'")
   }
 
-  fun fileUri(uri: String): Uri {
+  /**
+   * A `file://` or `content://` URI, used as is, or the name of a resource bundled in the app. In
+   * a release build `expo-asset` gives bundled images a resource name as their `localUri` (such as
+   * `assets_simulator_photo`), so that resource is copied to the cache and read from there.
+   */
+  fun fileUri(context: Context, uri: String): Uri {
     val parsed = Uri.parse(uri)
-    if (parsed.scheme != "file" && parsed.scheme != "content") {
-      throw NBException("INVALID_ARGUMENT", "Expected a file:// or content:// URI, got '$uri'")
+    if (parsed.scheme == "file" || parsed.scheme == "content") return parsed
+    if (parsed.scheme == null && RESOURCE_NAME.matches(uri)) {
+      bundledResource(context, uri)?.let { return it }
     }
-    return parsed
+    throw NBException("INVALID_ARGUMENT", "Expected a file:// or content:// URI or a bundled asset, got '$uri'")
+  }
+
+  private val RESOURCE_NAME = Regex("[a-z0-9_]+")
+
+  @SuppressLint("DiscouragedApi") // The name comes from JS at runtime, so there's no R.drawable to use.
+  private fun bundledResource(context: Context, name: String): Uri? {
+    val resources = context.resources
+    val id = listOf("drawable", "raw").firstNotNullOfOrNull { type ->
+      resources.getIdentifier(name, type, context.packageName).takeIf { it != 0 }
+    } ?: return null
+    // Copied every time, so a newer build's asset with the same name replaces the old copy.
+    val file = File(File(context.cacheDir, "nosebridge-mock-device").apply { mkdirs() }, name)
+    resources.openRawResource(id).use { input -> file.outputStream().use { input.copyTo(it) } }
+    return Uri.fromFile(file)
   }
 }
 
@@ -154,6 +178,11 @@ class NosebridgeMockDeviceModule : Module() {
     get() = MockDeviceKit.getInstance(
       appContext.reactContext ?: throw NBException("NO_CONTEXT", "React context is not available"),
     )
+
+  private fun fileUri(uri: String): Uri = MockMap.fileUri(
+    appContext.reactContext ?: throw NBException("NO_CONTEXT", "React context is not available"),
+    uri,
+  )
 
   override fun definition() = ModuleDefinition {
     Name("NosebridgeMockDevice")
@@ -196,6 +225,7 @@ class NosebridgeMockDeviceModule : Module() {
     AsyncFunction("stopTestServer") { kit.stopTestServer() }
 
     Class("MockGlasses", NBMockGlasses::class) {
+      Constructor { notConstructible("MockGlasses") }
       Property("deviceId") { ref: NBMockGlasses -> ref.glasses.deviceIdentifier.identifier }
       Function("powerOn") { ref: NBMockGlasses -> ref.glasses.powerOn() }
       Function("powerOff") { ref: NBMockGlasses -> ref.glasses.powerOff() }
@@ -214,17 +244,17 @@ class NosebridgeMockDeviceModule : Module() {
       Function("tap") { ref: NBMockGlasses -> ref.glasses.services.captouch.tap() }
       Function("tapAndHold") { ref: NBMockGlasses -> ref.glasses.services.captouch.tapAndHold() }
       Function("setCameraFeedFile") { ref: NBMockGlasses, uri: String ->
-        ref.glasses.services.camera.setCameraFeed(MockMap.fileUri(uri))
+        ref.glasses.services.camera.setCameraFeed(fileUri(uri))
       }
       Function("setCameraFeedPhoneCamera") { ref: NBMockGlasses, facing: String ->
         ref.glasses.services.camera.setCameraFeed(if (facing == "front") CameraFacing.FRONT else CameraFacing.BACK)
       }
       Function("setCapturedImage") { ref: NBMockGlasses, uri: String ->
-        ref.glasses.services.camera.setCapturedImage(MockMap.fileUri(uri))
+        ref.glasses.services.camera.setCapturedImage(fileUri(uri))
       }
       // `camera.photo` (experimental): what a capture returns, and a one-off failure.
       Function("setCapturedPhoto") { ref: NBMockGlasses, uri: String ->
-        ref.glasses.services.cameraCapture.setCapturedPhoto(MockMap.fileUri(uri))
+        ref.glasses.services.cameraCapture.setCapturedPhoto(fileUri(uri))
       }
       Function("simulatePhotoCaptureFailure") { ref: NBMockGlasses ->
         ref.glasses.services.cameraCapture.simulateCaptureFailure()
@@ -267,7 +297,7 @@ class NosebridgeMockDeviceModule : Module() {
 
       // Motion (experimental): replayed to `Motion` from @nosebridge/motion once it's started.
       Function("setMotionFeedFile") { ref: NBMockGlasses, uri: String ->
-        ref.glasses.services.motion.setMotionFeed(MockMap.fileUri(uri))
+        ref.glasses.services.motion.setMotionFeed(fileUri(uri))
       }
       Function("setMotionFeed") { ref: NBMockGlasses, samples: List<MockMotionSampleRecord>, loop: Boolean ->
         ref.glasses.services.motion.setMotionFeed(samples.map { it.value() }, loop)

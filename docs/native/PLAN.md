@@ -19,13 +19,13 @@ Targets DAT **1.1.0** (released 2026-11-20) and **Expo SDK 58** (React Native 0.
 
 | Package                             | DAT module                         | Status                                                    |
 | ----------------------------------- | ---------------------------------- | --------------------------------------------------------- |
-| `@nosebridge/core`                  | MWDATCore / mwdat-core             | iOS verified on simulator · Android compiles, not run yet |
-| `@nosebridge/camera`                | MWDATCamera / mwdat-camera         | iOS verified on simulator · Android compiles, not run yet |
-| `@nosebridge/mock-device`           | MWDATMockDevice / mwdat-mockdevice | iOS verified on simulator · Android compiles, not run yet |
-| `@nosebridge/display`               | MWDATDisplay / mwdat-display       | iOS verified on simulator · Android compiles, not run yet |
-| `@nosebridge/inputs` (experimental) | MWDATInputs / mwdat-inputs         | iOS verified on simulator · Android compiles, not run yet |
-| `@nosebridge/motion` (experimental) | MWDATMotion / mwdat-motion         | iOS verified on simulator · Android compiles, not run yet |
-| `@nosebridge/speech` (experimental) | MWDATSpeech / mwdat-speech         | iOS verified on simulator · Android compiles, not run yet |
+| `@nosebridge/core`                  | MWDATCore / mwdat-core             | iOS verified on simulator · Android verified on emulator  |
+| `@nosebridge/camera`                | MWDATCamera / mwdat-camera         | iOS verified on simulator · Android verified on emulator  |
+| `@nosebridge/mock-device`           | MWDATMockDevice / mwdat-mockdevice | iOS verified on simulator · Android verified on emulator  |
+| `@nosebridge/display`               | MWDATDisplay / mwdat-display       | iOS verified on simulator · Android verified on emulator  |
+| `@nosebridge/inputs` (experimental) | MWDATInputs / mwdat-inputs         | iOS verified on simulator · Android verified on emulator  |
+| `@nosebridge/motion` (experimental) | MWDATMotion / mwdat-motion         | iOS verified on simulator · Android verified on emulator  |
+| `@nosebridge/speech` (experimental) | MWDATSpeech / mwdat-speech         | iOS verified on simulator · Android verified on emulator  |
 
 Experimental DAT features can't ship in published apps yet, so they stay in separate 0.x packages,
 outside the Changesets `fixed` group. Voice invocations live in core, like in DAT.
@@ -45,7 +45,7 @@ outside the Changesets `fixed` group. Voice invocations live in core, like in DA
    in the phone component), `<WearablesDisplay>`, `useDisplay`, `display.render()` with diffing
    and generation-scoped tap handlers, inline/remote images, video with events, and
    `MockDisplayPreview` + `sendDisplayClick` in mock-device.
-5. **Advanced camera** ✅ (iOS) · Android compiles, not run yet.
+5. **Advanced camera** ✅ (iOS) · Android verified on emulator.
    - Recording: `stream.startRecording()` / `stopRecording()` write an MP4 natively. `hevc`
      streams are written as they arrive (no re-encoding), `raw` streams are encoded to H.264, audio
      to AAC. `packages/native/camera/native-tests/recorder` checks the writer on macOS (in CI).
@@ -58,7 +58,7 @@ outside the Changesets `fixed` group. Voice invocations live in core, like in DA
    - **MockDeviceKit can't stream audio** (DAT 1.1, iOS): with an audio codec configured, the
      simulated stream times out (`TIMEOUT`), whatever the feed. The example disables Sound with
      simulated glasses; audio is only covered by the recorder tests until real hardware.
-6. **Experimental** ✅ (iOS) · Android compiles, not run yet.
+6. **Experimental** ✅ (iOS) · Android verified on emulator.
    - `@nosebridge/inputs`: `addInputs` / `useInputs(session, onInput)`, events as a `type` union
      (nav, select, back, button, capture, drag). Back goes to the app while attached.
    - `@nosebridge/motion`: `addMotion` / `useMotion`, samples as JS events (5–60 Hz),
@@ -141,16 +141,24 @@ These are encoded in `packages/native/core/ios/nosebridge_dat.rb` and the config
 
 ## Open items
 
-- Run Android on a phone. Every module compiles: the `android` CI job builds the example app
-  (release, arm64) and uploads an APK that installs with `adb install`. The DAT calls and package
-  paths type-check against the 1.1.0 artifacts on Maven Central; what's left is runtime behavior.
-  Verify the raw `VideoFrame` YUV layout (assumed I420), the HEVC preview decoder, and how the
-  display DSL calls (`flexBox(padding…)`, nullable `onClick`, `image(uri, bitmap)`) render.
-- Android Phase 5 at runtime: recording (MediaMuxer with HEVC parameter sets as `csd-0`, I420 into
-  the H.264 encoder's input image, 16-bit PCM into AAC), frame processor pixels (assumes I420),
-  and whether `camera.photo` needs anything to reach `started` (Android's `Photo` has no
-  `start()`; JS `start()` does nothing there).
-- Android Phase 6 at runtime: inputs, motion, speech, voice invocations and their mock kits.
+- Run Android on a phone. On the emulator (release build, simulated glasses) every tab works and
+  all Maestro flows pass, including recording, photos, inputs, motion, speech and voice
+  invocations. The display DSL renders as intended there: `flexBox(padding…)`, nullable `onClick`,
+  and `image(uri, bitmap)` for both a bundled resource and a photo file. On a phone, check:
+  - The raw `VideoFrame` layout. It's I420 on the emulator (the colors match the source video),
+    but the SDK hands over the decoder's output buffer with no color format or row stride, so a
+    phone's hardware decoder may give NV12 or padded rows. The preview, the recorder and frame
+    processors all assume tightly packed I420.
+  - The `hevc` preview. The emulator's `c2.goldfish.hevc.decoder` shows nothing in surface mode,
+    even with valid parameter sets; `c2.android.hevc.decoder` renders the same stream. The
+    preview keeps the default decoder.
+  - `camera.photo` reaches `started` with no `start()` on the emulator. Confirm that on glasses.
+- Android: the CI job builds the APK but never launches it, so a crash at launch (like the missing
+  `Constructor` on shared objects) passes CI. An `e2e-android` job running the Maestro flows on an
+  emulator would catch it.
+- iOS: check that `MockDisplayPreview` survives its screen being hidden. On Android, the SDK's
+  preview WebView destroys itself when it leaves the window, so the view makes a new one when it
+  comes back.
 - Phase 6 on real glasses: input sources and drag units, the motion axes (the mock feeds and
   `toEulerAngles` assume z up), speech locales, and voice invocations (needs Voice Invocation
   enabled for the app in the Wearables Developer Center).

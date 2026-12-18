@@ -3,6 +3,7 @@ package dev.nosebridge.display
 import com.meta.wearable.dat.display.addDisplay
 import com.meta.wearable.dat.display.types.DisplayConfiguration
 import dev.nosebridge.core.NBDeviceSession
+import dev.nosebridge.core.notConstructible
 import dev.nosebridge.core.unwrap
 import expo.modules.kotlin.functions.Coroutine
 import expo.modules.kotlin.modules.Module
@@ -19,6 +20,7 @@ class NosebridgeDisplayModule : Module() {
     }
 
     Class("Display", NBDisplay::class) {
+      Constructor { notConstructible("Display") }
       Property("state") { ref: NBDisplay -> DisplayMap.state(ref.display.state.value) }
       AsyncFunction("sendContent") Coroutine { ref: NBDisplay, root: Map<String, Any?>, generation: Int ->
         ref.send(root, generation)

@@ -17,6 +17,7 @@ import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.sharedobjects.SharedObject
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -53,7 +54,7 @@ class NBCameraStream(
   val stream get() = camera.stream
 
   init {
-    scope.launch {
+    scope.launch(start = CoroutineStart.UNDISPATCHED) {
       stream.state.drop(1).collect { emit("onStateChange", mapOf("state" to CameraMap.streamState(it))) }
     }
     scope.launch {
@@ -211,7 +212,7 @@ class NBCamera(
   private var removed = false
 
   init {
-    scope.launch {
+    scope.launch(start = CoroutineStart.UNDISPATCHED) {
       camera.state.drop(1).collect { emit("onStateChange", mapOf("state" to CameraMap.cameraState(it))) }
     }
   }

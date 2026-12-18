@@ -9,6 +9,7 @@ import dev.nosebridge.core.unwrap
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.sharedobjects.SharedObject
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -26,16 +27,16 @@ class NBSpeech(
   private var removed = false
 
   init {
-    scope.launch {
+    scope.launch(start = CoroutineStart.UNDISPATCHED) {
       speech.state.drop(1).collect { emit("onStateChange", mapOf("state" to SpeechMap.state(it))) }
     }
-    scope.launch {
+    scope.launch(start = CoroutineStart.UNDISPATCHED) {
       // A StateFlow: the current value (if any) came before JS was listening.
       speech.transcriptions.drop(1).filterNotNull().collect {
         emit("onTranscription", mapOf("text" to it.text, "isFinal" to it.isFinal, "confidence" to it.confidence.toDouble()))
       }
     }
-    scope.launch {
+    scope.launch(start = CoroutineStart.UNDISPATCHED) {
       speech.locale.drop(1).filterNotNull().collect { emit("onLocaleChange", mapOf("locale" to it)) }
     }
     scope.launch {

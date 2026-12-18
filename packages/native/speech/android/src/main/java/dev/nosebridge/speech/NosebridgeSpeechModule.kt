@@ -2,6 +2,7 @@ package dev.nosebridge.speech
 
 import com.meta.wearable.dat.speech.addSpeech
 import dev.nosebridge.core.NBDeviceSession
+import dev.nosebridge.core.notConstructible
 import dev.nosebridge.core.unwrap
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -15,6 +16,7 @@ class NosebridgeSpeechModule : Module() {
     }
 
     Class("Speech", NBSpeech::class) {
+      Constructor { notConstructible("Speech") }
       Property("state") { ref: NBSpeech -> SpeechMap.state(ref.speech.state.value) }
       Property("locale") { ref: NBSpeech -> ref.speech.locale.value }
       Function("start") { ref: NBSpeech -> ref.start() }
