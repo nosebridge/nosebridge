@@ -1,5 +1,15 @@
 # @nosebridge/speech
 
+## 0.1.1
+
+### Patch Changes
+
+- [#21](https://github.com/nosebridge/nosebridge/pull/21) [`5191334`](https://github.com/nosebridge/nosebridge/commit/51913347b9dd0977e20c038b21305c95cadd9359) Thanks [@artem-simutin](https://github.com/artem-simutin)! - Android: fix the crash at launch (`constructor cannot be null`). Every Nosebridge class now has a constructor, and calling it from JS throws `INVALID_REQUEST`, as these objects only come from Nosebridge.
+  
+  Android: state changes made right after a call (a session starting, the display showing, a photo becoming ready, a connected device) are no longer lost. Their listeners now subscribe before the call returns.
+- Updated dependencies [[`5191334`](https://github.com/nosebridge/nosebridge/commit/51913347b9dd0977e20c038b21305c95cadd9359)]:
+  - @nosebridge/core@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes
