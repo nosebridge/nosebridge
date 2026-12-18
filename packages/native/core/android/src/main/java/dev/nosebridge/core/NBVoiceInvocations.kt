@@ -10,6 +10,7 @@ import com.meta.wearable.dat.core.voiceinvocations.types.actions.ResponseHandle
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.sharedobjects.SharedObject
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -31,7 +32,7 @@ class NBVoiceInvocations(appContext: AppContext, selector: DeviceSelector) : Sha
   @Volatile private var closed = false
 
   init {
-    scope.launch {
+    scope.launch(start = CoroutineStart.UNDISPATCHED) {
       stream.state.drop(1).collect { emit("onStateChange", mapOf("state" to stateName(it))) }
     }
     scope.launch {

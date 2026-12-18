@@ -131,6 +131,12 @@ class HevcSurfaceDecoder(private val surface: Surface) {
     if (frame.isCodecConfig) {
       configData = bytes
     }
+    if (codec == null) {
+      // Start on a key frame. A view attached mid-stream missed the codec-config frame, so take
+      // the parameter sets the key frame carries in-band.
+      if (!frame.isCodecConfig && !Hevc.isKeyFrame(bytes)) return
+      if (configData == null) configData = Hevc.parameterSets(bytes)
+    }
     val decoder = codec ?: start(frame.width, frame.height) ?: return
     try {
       val index = decoder.dequeueInputBuffer(10_000)

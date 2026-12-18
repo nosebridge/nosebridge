@@ -84,7 +84,7 @@ export function SimulatorProvider({ children }: { children: ReactNode }) {
       // Native state outlives a JS reload, but our handles to the old glasses don't: start over.
       if (MockDeviceKit.isEnabled) await MockDeviceKit.disable();
       if (!Device.isDevice) await enable('metaRayBanDisplay');
-    })();
+    })().catch((error: unknown) => console.error('Simulated glasses failed to start', error));
   }, [initialized, enable]);
 
   const value = useMemo<SimulatorContextValue>(

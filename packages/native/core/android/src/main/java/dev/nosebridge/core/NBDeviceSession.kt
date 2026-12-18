@@ -4,6 +4,7 @@ import com.meta.wearable.dat.core.session.DeviceSession
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.sharedobjects.SharedObject
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -24,7 +25,9 @@ class NBDeviceSession(
   init {
     // Subscribe right away so JS never misses the first transitions after `start()`.
     // `state` is a StateFlow: skip its current value, JS reads that from the `state` property.
-    scope.launch {
+    // UNDISPATCHED subscribes before this returns to JS. A dispatched launch subscribes later, and
+    // drop(1) would then swallow any change made in between (JS would keep the old state).
+    scope.launch(start = CoroutineStart.UNDISPATCHED) {
       session.state.drop(1).collect { state ->
         emit("onStateChange", mapOf("state" to NBMap.sessionState(state)))
       }

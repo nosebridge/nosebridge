@@ -8,6 +8,14 @@ import expo.modules.kotlin.exception.CodedException
  * The error thrown to JS by every Nosebridge module. `code` is one of `NosebridgeErrorCode`
  * (see `src/errors.ts`); the message is the SDK's description.
  */
+/**
+ * The constructor of every Nosebridge class, as `Constructor { notConstructible("Camera") }`.
+ * Expo requires one on each `SharedObject` class, or the module fails to load and the app crashes
+ * at launch. Only native code creates these objects, so calling it from JS throws.
+ */
+fun notConstructible(name: String): Nothing =
+  throw NBException("INVALID_REQUEST", "$name objects come from Nosebridge and can't be created with `new`")
+
 class NBException(code: String, message: String, cause: Throwable? = null) :
   CodedException(code, message, cause) {
   companion object {

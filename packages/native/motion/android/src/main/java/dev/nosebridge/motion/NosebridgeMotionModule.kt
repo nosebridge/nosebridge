@@ -2,6 +2,7 @@ package dev.nosebridge.motion
 
 import com.meta.wearable.dat.motion.addMotion
 import dev.nosebridge.core.NBDeviceSession
+import dev.nosebridge.core.notConstructible
 import dev.nosebridge.core.unwrap
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -17,6 +18,7 @@ class NosebridgeMotionModule : Module() {
     }
 
     Class("Motion", NBMotion::class) {
+      Constructor { notConstructible("Motion") }
       Property("state") { ref: NBMotion -> MotionMap.state(ref.motion.state.value) }
       Property("configuration") { ref: NBMotion ->
         mapOf("samplingRate" to MotionMap.samplingRate(ref.motion.configuration.samplingRate))

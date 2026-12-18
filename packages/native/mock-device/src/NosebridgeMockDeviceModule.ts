@@ -47,9 +47,14 @@ export declare class NativeMockGlasses extends SharedObject {
   tapAndHold(): void;
   setCameraFeedFile(uri: string): void;
   setCameraFeedPhoneCamera(facing: 'front' | 'back'): void;
+  /**
+   * The image that `stream.capturePhoto()` returns: a `file://` URI or an `expo-asset` `localUri`
+   * (on Android, a bundled image's `localUri` is a resource name in release builds).
+   */
   setCapturedImage(uri: string): void;
   /**
-   * The image file (`file://`) that `camera.photo.capture()` returns. Without one, captures fail.
+   * The image that `camera.photo.capture()` returns, given like {@link setCapturedImage}. Without
+   * one, captures fail.
    * @experimental `camera.photo` is "dev and beta only".
    */
   setCapturedPhoto(uri: string): void;

@@ -23,6 +23,7 @@ import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -215,6 +216,7 @@ class NosebridgeCoreModule : Module() {
     }
 
     Class("DeviceSession", NBDeviceSession::class) {
+      Constructor { notConstructible("DeviceSession") }
       Property("deviceId") { ref: NBDeviceSession -> ref.deviceId }
       Property("state") { ref: NBDeviceSession -> NBMap.sessionState(ref.session.state.value) }
       Property("device") { ref: NBDeviceSession ->
@@ -239,6 +241,7 @@ class NosebridgeCoreModule : Module() {
     }
 
     Class("VoiceInvocationsStream", NBVoiceInvocations::class) {
+      Constructor { notConstructible("VoiceInvocationsStream") }
       Property("state") { ref: NBVoiceInvocations -> ref.state }
       AsyncFunction("respond") Coroutine { ref: NBVoiceInvocations, id: String, success: Boolean, output: String? ->
         ref.respond(id, success, output)
@@ -271,7 +274,7 @@ class NosebridgeCoreModule : Module() {
   private fun startObserving() {
     if (observing || !NosebridgeRuntime.isInitialized) return
     observing = true
-    scope.launch {
+    scope.launch(start = CoroutineStart.UNDISPATCHED) {
       Wearables.registrationState.drop(1).collect { state ->
         sendEvent("onRegistrationStateChange", mapOf("state" to NBMap.registrationState(state)))
       }
@@ -290,7 +293,7 @@ class NosebridgeCoreModule : Module() {
     for (id in ids) {
       if (id in deviceJobs) continue
       val flow = Wearables.devicesMetadata[DeviceIdentifier(id)] ?: continue
-      deviceJobs[id] = scope.launch { flow.drop(1).collect { emitDevices() } }
+      deviceJobs[id] = scope.launch(start = CoroutineStart.UNDISPATCHED) { flow.drop(1).collect { emitDevices() } }
     }
     emitDevices()
   }
